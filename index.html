@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="bn" class="light scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unlimited Gmail Create — ধাপে ধাপে Gmail অ্যাকাউন্ট তৈরি করুন</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Hind Siliguri & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Hind Siliguri', 'Inter', 'sans-serif'],
+                        mono: ['Inter', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes stepFadeSlide {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .step-animate {
+            animation: stepFadeSlide 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        /* Custom radio ring styling */
+        input[type="radio"]:checked + .radio-card {
+            border-color: #2563eb;
+            background-color: rgba(37, 99, 235, 0.05);
+        }
+        .dark input[type="radio"]:checked + .radio-card {
+            border-color: #60a5fa;
+            background-color: rgba(96, 165, 250, 0.08);
+        }
+    </style>
+</head>
+<body class="bg-[#f0f4f9] text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-blue-600 selection:text-white">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Account Verification & 100 Tk Deposit Modal -->
+    <div id="deposit-verify-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm overflow-y-auto" role="dialog" aria-modal="true">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden my-auto step-animate">
+            <!-- Modal Header -->
+            <div class="px-5 sm:px-6 py-4 bg-gradient-to-r from-rose-500/15 via-amber-500/15 to-blue-600/15 dark:from-rose-500/10 dark:via-amber-500/10 dark:to-blue-500/10 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-3">
+                <div class="flex items-start gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 mt-0.5">
+                        <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p id="modal-alert-heading" class="text-sm sm:text-base font-extrabold text-rose-600 dark:text-rose-400">
+                            আপনার অ্যাকাউন্ট ভেরিফাই না
+                        </p>
+                        <p id="modal-verify-cta" class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 mt-0.5">
+                            আনলিমিটেড জিমেইল ক্রিয়েট করার জন্য আপনার অ্যাকাউন্ট ভেরিফাই করেন
+                        </p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeDepositModal()" class="p-2 rounded-xl text-slate-500 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition shrink-0" aria-label="Close">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-5 sm:p-6 space-y-4">
+                <!-- Required 100 Tk Deposit Instruction -->
+                <div id="modal-instruction-box" class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/70 text-xs sm:text-sm text-amber-950 dark:text-amber-200 font-semibold leading-relaxed">
+                    অ্যাকাউন্ট ভেরিফাই করতে <span class="font-extrabold underline decoration-amber-500">১০০ টাকা</span> ডিপোজিট করতে হবে। নিচের নম্বরগুলোতে <span class="font-mono font-extrabold">১০০ টাকা</span> Send Money করে আপনার Sender Number এবং Transaction ID (TrxID) দিয়ে ভেরিফিকেশন সম্পন্ন করুন।
+                </div>
+
+                <!-- Payment Numbers Cards -->
+                <div class="space-y-2.5">
+                    <p id="modal-numbers-label" class="text-xs font-bold text-slate-600 dark:text-slate-300">
+                        ডিপোজিট নম্বরসমূহ (পরিমাণ: ১০০ টাকা):
+                    </p>
+
+                    <!-- bKash & Nagad Number -->
+                    <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="px-2 py-0.5 text-[11px] font-extrabold rounded bg-pink-100 text-pink-700 dark:bg-pink-950 dark:text-pink-300">bKash</span>
+                                <span class="px-2 py-0.5 text-[11px] font-extrabold rounded bg-orange-100 text-orange-700 dark:bg-orange-950 dark:text-orange-300">Nagad</span>
+                                <span class="text-[11px] font-semibold text-slate-400">(Personal)</span>
+                            </div>
+                            <p class="font-mono text-base font-extrabold text-slate-900 dark:text-white mt-1 select-all">01907213466</p>
+                        </div>
+                        <button type="button" onclick="copyPaymentNumber('01907213466', 'bKash / Nagad')" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 shrink-0 transition">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <span class="copy-btn-label">কপি</span>
+                        </button>
+                    </div>
+
+                    <!-- Rocket Number -->
+                    <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="px-2 py-0.5 text-[11px] font-extrabold rounded bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300">Rocket</span>
+                                <span class="text-[11px] font-semibold text-slate-400">(Personal)</span>
+                            </div>
+                            <p class="font-mono text-base font-extrabold text-slate-900 dark:text-white mt-1 select-all">01311311085</p>
+                        </div>
+                        <button type="button" onclick="copyPaymentNumber('01311311085', 'Rocket')" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 shrink-0 transition">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <span class="copy-btn-label">কপি</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Deposit Submission Form -->
+                <form id="deposit-verify-form" onsubmit="submitDepositVerification(event)" class="space-y-3 pt-1">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label id="modal-method-label" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                                পেমেন্ট মাধ্যম <span class="text-rose-500">*</span>
+                            </label>
+                            <select id="deposit-method" onchange="syncDepositMethodNumber()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-600">
+                                <option value="bKash (01907213466)">bKash — 01907213466</option>
+                                <option value="Nagad (01907213466)">Nagad — 01907213466</option>
+                                <option value="Rocket (01311311085)">Rocket — 01311311085</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label id="modal-amount-label" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                                ডিপোজিটের পরিমাণ
+                            </label>
+                            <input type="text" value="১০০ টাকা (100 BDT)" readonly class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-extrabold text-emerald-600 dark:text-emerald-400 cursor-not-allowed">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label id="modal-sender-label" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                                যে নম্বর থেকে পাঠিয়েছেন <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="tel" id="deposit-sender-phone" placeholder="017XXXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-600">
+                        </div>
+                        <div>
+                            <label id="modal-trx-label" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                                Transaction ID (TrxID) <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="text" id="deposit-trx-id" placeholder="যেমন: 9X7K2L4M8P" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-blue-600">
+                        </div>
+                    </div>
+
+                    <p id="err-deposit-modal" class="hidden text-xs font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
+                        <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                        <span></span>
+                    </p>
+
+                    <div class="pt-2 flex items-center justify-end gap-2.5">
+                        <button type="button" onclick="closeDepositModal()" id="modal-later-btn" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                            পরে করব
+                        </button>
+                        <button type="submit" id="modal-submit-btn" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-blue-600/20 flex items-center gap-2 transition">
+                            <i data-lucide="badge-check" class="w-4 h-4"></i>
+                            <span>১০০ টাকা ডিপোজিট ও ভেরিফাই করুন</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Header -->
+    <header class="w-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 sticky top-0 z-40">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <!-- Brand -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-rose-500 flex items-center justify-center text-white shadow-md shadow-blue-500/20 shrink-0">
+                    <i data-lucide="mail-plus" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight truncate">
+                        Unlimited Gmail Create
+                    </h1>
+                    <p id="header-subtitle" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium truncate">
+                        ধাপে ধাপে নতুন Gmail অ্যাকাউন্ট তৈরি করুন
+                    </p>
+                </div>
+            </div>
+
+            <!-- Controls: Language Toggle & Dark Mode -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="toggleLanguage()" id="lang-btn" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition flex items-center gap-1.5">
+                    <i data-lucide="languages" class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400"></i>
+                    <span id="lang-label">English</span>
+                </button>
+                <button type="button" onclick="toggleTheme()" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition" aria-label="Toggle Theme">
+                    <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-slate-700"></i>
+                    <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-2xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6">
+
+        <!-- Interactive 6-Step Wizard Card -->
+        <section id="wizard-card" class="bg-white dark:bg-slate-900 rounded-3xl shadow-xl shadow-slate-200/60 dark:shadow-none border border-slate-200/80 dark:border-slate-800 overflow-hidden">
+            
+            <!-- Top Progress Bar -->
+            <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800">
+                <div id="wizard-progress-bar" class="h-full bg-blue-600 dark:bg-blue-500 transition-all duration-300" style="width: 16.66%;"></div>
+            </div>
+
+            <!-- Step Pills Header (1 to 6) -->
+            <div class="px-5 sm:px-8 pt-6 pb-4 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 sm:gap-2" id="step-pills">
+                    <!-- Rendered dynamically -->
+                </div>
+                <span id="step-counter-text" class="text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/70 px-2.5 py-1 rounded-full shrink-0">
+                    ধাপ ১ / ৬
+                </span>
+            </div>
+
+            <!-- Wizard Body -->
+            <div class="p-5 sm:p-8">
+
+                <!-- Google-style mini badge -->
+                <div class="flex items-center justify-between gap-2 mb-4">
+                    <div class="flex items-center gap-2">
+                        <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24">
+                            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                            <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.11-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.23 1.18-3.26 0-6.02-2.2-7-5.16H1.01v3.14C3.05 21.2 7.24 24 12 24Z"/>
+                            <path fill="#FBBC05" d="M5 14.01c-.25-.74-.39-1.54-.39-2.36 0-.82.14-1.62.39-2.36V6.15H1.01C.37 7.43 0 8.87 0 10.39s.37 2.96 1.01 4.24l3.99-3.12Z"/>
+                            <path fill="#EA4335" d="M12 4.75c1.79 0 3.41.62 4.68 1.82l3.51-3.51C18.07 1.19 15.3 0 12 0 7.24 0 3.05 2.8 1.01 6.85l3.99 3.14c.98-2.96 3.74-5.24 7-5.24Z"/>
+                        </svg>
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Google Account Setup</span>
+                    </div>
+                    <span id="verify-status-pill" onclick="openDepositModal()" class="cursor-pointer px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200/80 dark:border-rose-800/60 transition">
+                        অভেরিফায়েড • Unverified
+                    </span>
+                </div>
+
+                <!-- ==================== STEP 1: ENTER YOUR NAME ==================== -->
+                <div id="step-1" class="step-panel step-animate space-y-5">
+                    <div>
+                        <h2 id="s1-title" class="text-2xl font-extrabold text-slate-900 dark:text-white">নাম দিন</h2>
+                        <p id="s1-desc" class="text-sm text-slate-500 dark:text-slate-400 mt-1">আপনার নতুন Google অ্যাকাউন্টের জন্য নাম লিখুন</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label id="s1-fname-label" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                                নামের প্রথম অংশ (First name) <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="text" id="inp-first-name" placeholder="যেমন: Tanvir" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-600 transition">
+                        </div>
+
+                        <div>
+                            <label id="s1-lname-label" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                                নামের শেষ অংশ (Last name - ঐচ্ছিক)
+                            </label>
+                            <input type="text" id="inp-last-name" placeholder="যেমন: Hasan" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-600 transition">
+                        </div>
+                    </div>
+
+                    <p id="err-step-1" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
+                        <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                        <span></span>
+                    </p>
+
+                    <div class="pt-4 flex justify-end">
+                        <button type="button" onclick="handleCreateClick(1)" class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-600/20 transition flex items-center gap-2">
+                            <i data-lucide="user-plus" class="w-4 h-4"></i>
+                            <span id="s1-primary-btn">Gmail অ্যাকাউন্ট তৈরি করুন</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ==================== STEP 2: BASIC INFORMATION ==================== -->
+                <div id="step-2" class="step-panel hidden step-animate space-y-5">
+                    <div>
+                        <h2 id="s2-title" class="text-2xl font-extrabold text-slate-900 dark:text-white">জন্মতারিখ ও লিঙ্গ</h2>
+                        <p id="s2-desc" class="text-sm text-slate-500 dark:text-slate-400 mt-1">আপনার জন্মতারিখ এবং লিঙ্গ নির্বাচন করুন</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label id="s2-dob-label" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                                জন্মতারিখ (Date of birth) <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="grid grid-cols-3 gap-2.5">
+                                <select id="inp-day" class="px-3 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-600">
+                                    <option value="">দিন (Day)</option>
+                                </select>
+                                <select id="inp-month" class="px-3 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-600">
+                                    <option value="">মাস (Month)</option>
+                                    <option value="January">জানুয়ারি (January)</option>
+                                    <option value="February">ফেব্রুয়ারি (February)</option>
+                                    <option value="March">মার্চ (March)</option>
+                                    <option value="April">এপ্রিল (April)</option>
+                                    <option value="May">মে (May)</option>
+                                    <option value="June">জুন (June)</option>
+                                    <option value="July">জুলাই (July)</option>
+                                    <option value="August">আগস্ট (August)</option>
+                                    <option value="September">সেপ্টেম্বর (September)</option>
+                                    <option value="October">অক্টোবর (October)</option>
+                                    <option value="November">নভেম্বর (November)</option>
+                                    <option value="December">ডিসেম্বর (December)</option>
+                                </select>
+                                <select id="inp-year" class="px-3 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-600">
+                                    <option value="">বছর (Year)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label id="s2-gender-label" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                                লিঙ্গ (Gender) <span class="text-rose-500">*</span>
+                            </label>
+                            <select id="inp-gender" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-600">
+                                <option value="">নির্বাচন করুন...</option>
+                                <option value="পুরুষ (Male)">পুরুষ (Male)</option>
+                                <option value="নারী (Female)">নারী (Female)</option>
+                                <option value="উল্লেখ করতে চাই না (Rather not say)">উল্লেখ করতে চাই না (Rather not say)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <p id="err-step-2" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
+                        <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                        <span></span>
+                    </p>
+
+                    <div class="pt-4 flex items-center justify-between gap-3">
+                        <button type="button" onclick="prevStep(2)" class="px-5 py-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-sm transition flex items-center gap-1.5">
+                            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                            <span class="btn-back-text">পেছনে (Back)</span>
+                        </button>
+                        <button type="button" onclick="nextStep(2)" class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-600/20 transition flex items-center gap-2">
+                            <span class="btn-next-text">পরবর্তী (Next)</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ==================== STEP 3: CHOOSE YOUR GMAIL ADDRESS ==================== -->
+                <div id="step-3" class="step-panel hidden step-animate space-y-5">
+                    <div>
+                        <h2 id="s3-title" class="text-2xl font-extrabold text-slate-900 dark:text-white">আপনার Gmail ঠিকানা বেছে নিন</h2>
+                        <p id="s3-desc" class="text-sm text-slate-500 dark:text-slate-400 mt-1">সাজেশন থেকে একটি বেছে নিন অথবা নিজের পছন্দমতো তৈরি করুন</p>
+                    </div>
+
+                    <div class="space-y-3">
+                        <!-- Suggestion 1 -->
+                        <label class="block cursor-pointer">
+                            <input type="radio" name="gmail_choice" value="sug1" class="sr-only" checked onchange="handleEmailChoiceChange()">
+                            <div class="radio-card p-3.5 rounded-2xl border-2 border-slate-200 dark:border-slate-800 flex items-center justify-between transition">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-4 h-4 rounded-full border-2 border-blue-600 flex items-center justify-center">
+                                        <span class="dot-inner w-2 h-2 rounded-full bg-blue-600"></span>
+                                    </span>
+                                    <span id="sug-email-1" class="font-mono text-sm font-semibold text-slate-800 dark:text-slate-100">user.bd@gmail.com</span>
+                                </div>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400">Available</span>
+                            </div>
+                        </label>
+
+                        <!-- Suggestion 2 -->
+                        <label class="block cursor-pointer">
+                            <input type="radio" name="gmail_choice" value="sug2" class="sr-only" onchange="handleEmailChoiceChange()">
+                            <div class="radio-card p-3.5 rounded-2xl border-2 border-slate-200 dark:border-slate-800 flex items-center justify-between transition">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-4 h-4 rounded-full border-2 border-slate-400 flex items-center justify-center">
+                                        <span class="dot-inner w-2 h-2 rounded-full bg-transparent"></span>
+                                    </span>
+                                    <span id="sug-email-2" class="font-mono text-sm font-semibold text-slate-800 dark:text-slate-100">user2026@gmail.com</span>
+                                </div>
+                                <button type="button" onclick="regenerateStep3Suggestions(event)" class="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1">
+                                    <i data-lucide="refresh-cw" class="w-3 h-3"></i> বদলান
+                                </button>
+                            </div>
+                        </label>
+
+                        <!-- Option 3: Custom Gmail -->
+                        <label class="block cursor-pointer">
+                            <input type="radio" name="gmail_choice" value="custom" class="sr-only" onchange="handleEmailChoiceChange()">
+                            <div class="radio-card p-3.5 rounded-2xl border-2 border-slate-200 dark:border-slate-800 space-y-3 transition">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-4 h-4 rounded-full border-2 border-slate-400 flex items-center justify-center">
+                                        <span class="dot-inner w-2 h-2 rounded-full bg-transparent"></span>
+                                    </span>
+                                    <span id="s3-custom-label" class="text-sm font-bold text-slate-800 dark:text-slate-100">নিজের পছন্দমতো Gmail ঠিকানা লিখুন</span>
+                                </div>
+
+                                <div id="custom-gmail-wrapper" class="hidden pl-7">
+                                    <div class="flex items-center rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 overflow-hidden focus-within:ring-2 focus-within:ring-blue-600">
+                                        <input type="text" id="inp-custom-username" placeholder="username" oninput="this.value = this.value.toLowerCase().replace(/[^a-z0-9.]/g, '')" class="w-full px-3.5 py-2.5 bg-transparent text-sm font-mono focus:outline-none">
+                                        <span class="px-3.5 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-sm font-mono border-l border-slate-200 dark:border-slate-700 select-none">@gmail.com</span>
+                                    </div>
+                                    <p class="text-[11px] text-slate-400 mt-1">ইংরেজি অক্ষর (a-z), সংখ্যা (0-9) এবং ডট (.) ব্যবহার করা যাবে (কমপক্ষে ৬ অক্ষর)।</p>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+
+                    <p id="err-step-3" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
+                        <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                        <span></span>
+                    </p>
+
+                    <div class="pt-4 flex items-center justify-between gap-3">
+                        <button type="button" onclick="prevStep(3)" class="px-5 py-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-sm transition flex items-center gap-1.5">
+                            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                            <span class="btn-back-text">পেছনে (Back)</span>
+                        </button>
+                        <button type="button" onclick="nextStep(3)" class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-600/20 transition flex items-center gap-2">
+                            <span class="btn-next-text">পরবর্তী (Next)</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ==================== STEP 4: CREATE A STRONG PASSWORD ==================== -->
+                <div id="step-4" class="step-panel hidden step-animate space-y-5">
+                    <div>
+                        <h2 id="s4-title" class="text-2xl font-extrabold text-slate-900 dark:text-white">শক্তিশালী পাসওয়ার্ড তৈরি করুন</h2>
+                        <p id="s4-desc" class="text-sm text-slate-500 dark:text-slate-400 mt-1">অক্ষর, সংখ্যা ও চিহ্নের সমন্বয়ে একটি নিরাপদ পাসওয়ার্ড দিন</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label id="s4-pwd-label" class="text-xs font-bold text-slate-700 dark:text-slate-300">
+                                    পাসওয়ার্ড (Password) <span class="text-rose-500">*</span>
+                                </label>
+                                <button type="button" onclick="generateStrongPassword()" class="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1">
+                                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                                    <span>অটো শক্তিশালী পাসওয়ার্ড</span>
+                                </button>
+                            </div>
+                            <input type="password" id="inp-password" oninput="evaluateWizardPassword()" placeholder="কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড দিন" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-600">
+                        </div>
+
+                        <div>
+                            <label id="s4-confirm-label" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                                পাসওয়ার্ড নিশ্চিত করুন (Confirm) <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="password" id="inp-confirm-password" placeholder="পুনরায় পাসওয়ার্ডটি লিখুন" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-600">
+                        </div>
+
+                        <!-- Show Password Checkbox -->
+                        <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-600 dark:text-slate-300 select-none">
+                            <input type="checkbox" id="chk-show-pwd" onchange="toggleWizardPasswordVisibility()" class="rounded text-blue-600 focus:ring-blue-500 w-4 h-4">
+                            <span id="s4-show-label">পাসওয়ার্ড দেখুন (Show password)</span>
+                        </label>
+
+                        <!-- Live Strength Bar -->
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 space-y-1.5">
+                            <div class="flex items-center justify-between text-xs font-bold">
+                                <span class="text-slate-500">পাসওয়ার্ডের মান:</span>
+                                <span id="wiz-pwd-label" class="text-slate-400">পাসওয়ার্ড দিন</span>
+                            </div>
+                            <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                                <div id="wiz-pwd-bar" class="h-full w-0 bg-slate-400 transition-all duration-300"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p id="err-step-4" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
+                        <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                        <span></span>
+                    </p>
+
+                    <div class="pt-4 flex items-center justify-between gap-3">
+                        <button type="button" onclick="prevStep(4)" class="px-5 py-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-sm transition flex items-center gap-1.5">
+                            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                            <span class="btn-back-text">পেছনে (Back)</span>
+                        </button>
+                        <button type="button" onclick="nextStep(4)" class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-600/20 transition flex items-center gap-2">
+                            <span class="btn-next-text">পরবর্তী (Next)</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ==================== STEP 5: RECOVERY & VERIFICATION INFO ==================== -->
+                <div id="step-5" class="step-panel hidden step-animate space-y-5">
+                    <div>
+                        <h2 id="s5-title" class="text-2xl font-extrabold text-slate-900 dark:text-white">রিকভারি ও ভেরিফিকেশন তথ্য</h2>
+                        <p id="s5-desc" class="text-sm text-slate-500 dark:text-slate-400 mt-1">অ্যাকাউন্ট নিরাপদ রাখতে ফোন নম্বর বা রিকভারি ইমেইল দিন (ঐচ্ছিক)</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label id="s5-phone-label" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                                ফোন নম্বর (Phone number - ঐচ্ছিক)
+                            </label>
+                            <div class="flex items-center rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 overflow-hidden focus-within:ring-2 focus-within:ring-blue-600">
+                                <span class="px-3.5 py-3 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-bold border-r border-slate-200 dark:border-slate-700 select-none">
+                                    🇧🇩 +880
+                                </span>
+                                <input type="tel" id="inp-phone" placeholder="17XXXXXXXX" class="w-full px-3.5 py-3 bg-transparent text-sm font-mono focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label id="s5-rec-label" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                                রিকভারি ইমেইল ঠিকানা (Recovery email - ঐচ্ছিক)
+                            </label>
+                            <input type="email" id="inp-recovery-email" placeholder="example@gmail.com" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-600">
+                            <p class="text-[11px] text-slate-400 mt-1">পাসওয়ার্ড ভুলে গেলে বা লগইন সমস্যা হলে এই ইমেইলে কোড পাঠানো হবে।</p>
+                        </div>
+                    </div>
+
+                    <p id="err-step-5" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
+                        <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                        <span></span>
+                    </p>
+
+                    <div class="pt-4 flex flex-wrap items-center justify-between gap-3">
+                        <button type="button" onclick="prevStep(5)" class="px-5 py-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-sm transition flex items-center gap-1.5">
+                            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                            <span class="btn-back-text">পেছনে (Back)</span>
+                        </button>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="skipStep5()" class="px-4 py-3 rounded-xl text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/50 font-bold text-sm transition">
+                                এড়িয়ে যান (Skip)
+                            </button>
+                            <button type="button" onclick="nextStep(5)" class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-600/20 transition flex items-center gap-2">
+                                <span class="btn-next-text">পরবর্তী (Next)</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== STEP 6: REVIEW & FINISH ACCOUNT SETUP ==================== -->
+                <div id="step-6" class="step-panel hidden step-animate space-y-5">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-bold mb-2">
+                                <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                                <span>সব তথ্য প্রস্তুত!</span>
+                            </div>
+                            <h2 id="s6-title" class="text-2xl font-extrabold text-slate-900 dark:text-white">রিভিউ ও অ্যাকাউন্ট সম্পন্ন করুন</h2>
+                            <p id="s6-desc" class="text-sm text-slate-500 dark:text-slate-400 mt-1">আপনার নতুন Gmail অ্যাকাউন্টের তথ্য নিচে দেওয়া হলো</p>
+                        </div>
+                    </div>
+
+                    <!-- Summary Card -->
+                    <div class="rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-3 text-sm">
+                        <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200/80 dark:border-slate-800">
+                            <span class="text-xs font-semibold text-slate-500">পূর্ণ নাম (Full Name)</span>
+                            <span id="rev-name" class="font-bold text-slate-900 dark:text-white">-</span>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200/80 dark:border-slate-800">
+                            <span class="text-xs font-semibold text-slate-500">Gmail ঠিকানা</span>
+                            <div class="flex items-center gap-2">
+                                <span id="rev-email" class="font-mono font-bold text-blue-600 dark:text-blue-400 text-xs sm:text-sm select-all">-</span>
+                                <button type="button" onclick="copySingleField('rev-email')" class="p-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-blue-600 hover:text-white transition" title="ইমেইল কপি করুন">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200/80 dark:border-slate-800">
+                            <span class="text-xs font-semibold text-slate-500">পাসওয়ার্ড (Password)</span>
+                            <div class="flex items-center gap-2">
+                                <span id="rev-password" class="font-mono font-bold text-slate-800 dark:text-slate-200 text-xs sm:text-sm select-all">-</span>
+                                <button type="button" onclick="copySingleField('rev-password')" class="p-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-blue-600 hover:text-white transition" title="পাসওয়ার্ড কপি করুন">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200/80 dark:border-slate-800">
+                            <span class="text-xs font-semibold text-slate-500">জন্মতারিখ ও লিঙ্গ</span>
+                            <span id="rev-dob-gender" class="font-semibold text-slate-700 dark:text-slate-300 text-xs sm:text-sm">-</span>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-semibold text-slate-500">রিকভারি তথ্য</span>
+                            <span id="rev-recovery" class="font-mono text-xs text-slate-600 dark:text-slate-400">-</span>
+                        </div>
+                    </div>
+
+                    <!-- Primary Action Buttons -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <button type="button" onclick="copyAllCurrentAccount(false)" class="px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+                            <i data-lucide="clipboard-copy" class="w-4 h-4 text-blue-600 dark:text-blue-400"></i>
+                            <span>সব তথ্য কপি করুন (Copy All)</span>
+                        </button>
+
+                        <a href="https://accounts.google.com/signup" target="_blank" rel="noopener noreferrer" onclick="copyAllCurrentAccount(true)" class="px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition">
+                            <i data-lucide="external-link" class="w-4 h-4"></i>
+                            <span>Google-এ অ্যাকাউন্ট সম্পন্ন করুন</span>
+                        </a>
+                    </div>
+
+                    <!-- Footer Actions: Back & Create Another -->
+                    <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                        <button type="button" onclick="prevStep(6)" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs sm:text-sm transition flex items-center gap-1.5">
+                            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                            <span class="btn-back-text">পেছনে (Back)</span>
+                        </button>
+
+                        <button type="button" onclick="startAnotherAccount()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-md shadow-blue-600/20 flex items-center gap-1.5 transition">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span>+ আরেকটি নতুন Gmail তৈরি করুন</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Session Created Accounts List -->
+        <section id="session-accounts-section" class="hidden bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                    <i data-lucide="layers" class="w-4 h-4 text-blue-600 dark:text-blue-400"></i>
+                    <span>এই সেশনে তৈরি করা অ্যাকাউন্টসমূহ</span>
+                </h3>
+                <span id="session-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400">0 টি</span>
+            </div>
+            <div id="session-accounts-list" class="space-y-2.5"></div>
+        </section>
+
+        <!-- Bengali Welcome & Unlimited Gmail Guide Section (No "গুরুত্বপূর্ণ নোটিশ" heading) -->
+        <section id="welcome-guide-section" class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 sm:p-7 shadow-sm space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-blue-600/20 shrink-0">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400">স্বাগতম • Welcome</span>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">
+                            Unlimited Gmail Create-এ আপনাকে আন্তরিক স্বাগতম!
+                        </h2>
+                    </div>
+                </div>
+                <button type="button" onclick="openDepositModal()" class="px-3.5 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-100 dark:hover:bg-amber-900/60 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs font-extrabold flex items-center gap-1.5 shrink-0 transition">
+                    <i data-lucide="wallet" class="w-4 h-4"></i>
+                    <span>অ্যাকাউন্ট ভেরিফাই (১০০ টাকা)</span>
+                </button>
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                আমাদের প্ল্যাটফর্মে আপনাকে স্বাগতম! এখান থেকে আপনি ধাপে ধাপে নির্ভুল তথ্য সাজিয়ে নতুন জিমেইল (Gmail) অ্যাকাউন্ট তৈরির কাজ গুছিয়ে নিতে পারবেন, ইউনিক ইউজারনেম ও শক্তিশালী পাসওয়ার্ড তৈরি করতে পারবেন এবং তৈরি করা প্রতিটি অ্যাকাউন্টের তথ্য সহজে সংরক্ষণ করতে পারবেন।
+            </p>
+
+            <!-- How to Open Unlimited Gmail Step-by-Step Detail -->
+            <div class="space-y-3">
+                <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                    <i data-lucide="book-open-check" class="w-4 h-4 text-blue-600 dark:text-blue-400"></i>
+                    <span>কীভাবে আনলিমিটেড জিমেইল খুলবেন - বিস্তারিত গাইড:</span>
+                </h3>
+
+                <div class="grid grid-cols-1 gap-3 text-xs sm:text-sm">
+                    <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 space-y-1">
+                        <p class="font-extrabold text-slate-900 dark:text-white">১. অ্যাকাউন্ট ভেরিফিকেশন ও প্রথম ধাপ শুরু:</p>
+                        <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
+                            প্রথমে <strong>First Name</strong> ও <strong>Last Name</strong> লিখে অ্যাকাউন্ট তৈরির বাটনে ক্লিক করুন। অ্যাকাউন্ট ভেরিফাই না থাকলে ১০০ টাকা ডিপোজিট করে ভেরিফিকেশন সম্পন্ন করুন এবং পরের ধাপে এগিয়ে যান।
+                        </p>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 space-y-1">
+                        <p class="font-extrabold text-slate-900 dark:text-white">২. জন্মতারিখ, লিঙ্গ ও ইউনিক Gmail ঠিকানা নির্বাচন:</p>
+                        <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
+                            সঠিক জন্মতারিখ ও লিঙ্গ নির্বাচন করার পর আপনার নামের সাথে মিলিয়ে তৈরি সাজেশন থেকে একটি ঠিকানা বেছে নিন অথবা নিজের পছন্দমতো ইউজারনেম লিখুন।
+                        </p>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 space-y-1">
+                        <p class="font-extrabold text-slate-900 dark:text-white">৩. শক্তিশালী পাসওয়ার্ড ও রিকভারি তথ্য যুক্ত করা:</p>
+                        <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
+                            অক্ষর, সংখ্যা ও বিশেষ চিহ্ন মিলিয়ে শক্তিশালী পাসওয়ার্ড দিন (অথবা <strong>অটো শক্তিশালী পাসওয়ার্ড</strong> ব্যবহার করুন)। এরপর ফোন নম্বর বা রিকভারি ইমেইল যুক্ত করুন অথবা <strong>Skip</strong> করুন।
+                        </p>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 space-y-1">
+                        <p class="font-extrabold text-slate-900 dark:text-white">৪. চূড়ান্ত সম্পন্ন ও একাধিক জিমেইল তৈরি করার নিয়ম:</p>
+                        <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
+                            রিভিউ ধাপে সব তথ্য কপি করে Google-এ অ্যাকাউন্ট সম্পন্ন করুন। এরপর <strong>+ আরেকটি নতুন Gmail তৈরি করুন</strong> বাটনে ক্লিক করে নতুন অ্যাকাউন্টের কাজ শুরু করুন। আলাদা অ্যাকাউন্টগুলো সহজে চালাতে ব্রাউজারে আলাদা <strong>Profile</strong> ব্যবহার করুন।
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Clean Bengali Trust & Platform Footer Card (Strictly No Support Section or Phone Numbers) -->
+        <footer id="dashboard-trust-footer" class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 sm:p-7 shadow-sm space-y-5">
+            <!-- Verified Platform Badge & Live Status Indicator -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200 dark:border-emerald-800/70 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">
+                                ভেরিফাইড ডিজিটাল সার্ভিস প্ল্যাটফর্ম
+                            </span>
+                            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
+                                Verified Platform
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">
+                            নিরাপদ সেশন ও নিয়মতান্ত্রিক অ্যাকাউন্ট প্রিপারেশন সিস্টেম
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Live Status Indicator -->
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 self-start sm:self-auto">
+                    <span class="relative flex h-2.5 w-2.5">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                    </span>
+                    <span>সিস্টেম সক্রিয় • Live</span>
+                </div>
+            </div>
+
+            <!-- Security & Privacy / Terms Note -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800 space-y-1">
+                    <p class="font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
+                        <i data-lucide="lock" class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400"></i>
+                        <span>নিরাপত্তা ও গোপনীয়তা</span>
+                    </p>
+                    <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
+                        ব্যবহারকারীর সেশন তথ্য ও ব্যক্তিগত গোপনীয়তা সুরক্ষিত রাখা হয় এবং অননুমোদিতভাবে শেয়ার করা হয় না।
+                    </p>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800 space-y-1">
+                    <p class="font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
+                        <i data-lucide="file-check-2" class="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400"></i>
+                        <span>ব্যবহারের শর্তাবলি ও প্রাইভেসি</span>
+                    </p>
+                    <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
+                        প্ল্যাটফর্মের নির্ধারিত নিয়ম ও শর্তাবলি অনুসরণ করে এবং ভেরিফিকেশন সম্পন্ন করে সেবা ব্যবহার করতে হবে।
+                    </p>
+                </div>
+            </div>
+
+            <!-- Copyright Line -->
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                <p class="font-bold text-slate-700 dark:text-slate-300">
+                    © Unlimited Gmail Create — সর্বস্বত্ব সংরক্ষিত
+                </p>
+                <p class="text-[11px] text-slate-400 dark:text-slate-500">
+                    SSL Encrypted Session
+                </p>
+            </div>
+        </footer>
+
+    </main>
+
+    <script>
+        // --- State Management ---
+        let currentStep = 1;
+        const totalSteps = 6;
+        let currentLang = 'bn';
+        let createdAccounts = [];
+        let currentPreparedAccount = null;
+        let isAccountVerified = false;
+        let pendingStepAfterVerify = null;
+
+        const wizardData = {
+            firstName: '',
+            lastName: '',
+            day: '',
+            month: '',
+            year: '',
+            gender: '',
+            email: '',
+            password: '',
+            phone: '',
+            recoveryEmail: ''
+        };
+
+        // --- Initialization ---
+        window.addEventListener('DOMContentLoaded', () => {
+            populateDateDropdowns();
+            renderStepPills();
+            lucide.createIcons();
+
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.documentElement.classList.add('dark');
+            }
+        });
+
+        function populateDateDropdowns() {
+            const daySelect = document.getElementById('inp-day');
+            for (let d = 1; d <= 31; d++) {
+                const opt = document.createElement('option');
+                opt.value = d;
+                opt.textContent = d;
+                daySelect.appendChild(opt);
+            }
+
+            const yearSelect = document.getElementById('inp-year');
+            const currentYear = 2026;
+            for (let y = currentYear; y >= 1940; y--) {
+                const opt = document.createElement('option');
+                opt.value = y;
+                opt.textContent = y;
+                yearSelect.appendChild(opt);
+            }
+        }
+
+        // --- Theme & Language Toggle ---
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'bn' ? 'en' : 'bn';
+            document.getElementById('lang-label').textContent = currentLang === 'bn' ? 'English' : 'বাংলা';
+
+            const translations = {
+                bn: {
+                    subtitle: 'ধাপে ধাপে নতুন Gmail অ্যাকাউন্ট তৈরি করুন',
+                    s1Title: 'নাম দিন',
+                    s1Desc: 'আপনার নতুন Google অ্যাকাউন্টের জন্য নাম লিখুন',
+                    s1Primary: 'Gmail অ্যাকাউন্ট তৈরি করুন',
+                    s2Title: 'জন্মতারিখ ও লিঙ্গ',
+                    s2Desc: 'আপনার জন্মতারিখ এবং লিঙ্গ নির্বাচন করুন',
+                    s3Title: 'আপনার Gmail ঠিকানা বেছে নিন',
+                    s3Desc: 'সাজেশন থেকে একটি বেছে নিন অথবা নিজের পছন্দমতো তৈরি করুন',
+                    s4Title: 'শক্তিশালী পাসওয়ার্ড তৈরি করুন',
+                    s4Desc: 'অক্ষর, সংখ্যা ও চিহ্নের সমন্বয়ে একটি নিরাপদ পাসওয়ার্ড দিন',
+                    s5Title: 'রিকভারি ও ভেরিফিকেশন তথ্য',
+                    s5Desc: 'অ্যাকাউন্ট নিরাপদ রাখতে ফোন নম্বর বা রিকভারি ইমেইল দিন (ঐচ্ছিক)',
+                    s6Title: 'রিভিউ ও অ্যাকাউন্ট সম্পন্ন করুন',
+                    s6Desc: 'আপনার নতুন Gmail অ্যাকাউন্টের তথ্য নিচে দেওয়া হলো',
+                    next: 'পরবর্তী (Next)',
+                    back: 'পেছনে (Back)',
+                    alertHeading: 'আপনার অ্যাকাউন্ট ভেরিফাই না',
+                    verifyCta: 'আনলিমিটেড জিমেইল ক্রিয়েট করার জন্য আপনার অ্যাকাউন্ট ভেরিফাই করেন',
+                    instruction: 'অ্যাকাউন্ট ভেরিফাই করতে <span class="font-extrabold underline decoration-amber-500">১০০ টাকা</span> ডিপোজিট করতে হবে। নিচের নম্বরগুলোতে <span class="font-mono font-extrabold">১০০ টাকা</span> Send Money করে আপনার Sender Number এবং Transaction ID (TrxID) দিয়ে ভেরিফিকেশন সম্পন্ন করুন।',
+                    numbersLabel: 'ডিপোজিট নম্বরসমূহ (পরিমাণ: ১০০ টাকা):',
+                    methodLabel: 'পেমেন্ট মাধ্যম <span class="text-rose-500">*</span>',
+                    amountLabel: 'ডিপোজিটের পরিমাণ',
+                    senderLabel: 'যে নম্বর থেকে পাঠিয়েছেন <span class="text-rose-500">*</span>',
+                    trxLabel: 'Transaction ID (TrxID) <span class="text-rose-500">*</span>',
+                    laterBtn: 'পরে করব',
+                    submitBtn: '১০০ টাকা ডিপোজিট ও ভেরিফাই করুন',
+                    copyLabel: 'কপি'
+                },
+                en: {
+                    subtitle: 'Create new Gmail accounts step by step',
+                    s1Title: 'Create your Google Account',
+                    s1Desc: 'Enter your name for your new Gmail account',
+                    s1Primary: 'Create Gmail Account',
+                    s2Title: 'Basic information',
+                    s2Desc: 'Enter your birthday and gender',
+                    s3Title: 'Choose your Gmail address',
+                    s3Desc: 'Pick a Gmail address or create your own',
+                    s4Title: 'Create a strong password',
+                    s4Desc: 'Create a strong password with a mix of letters, numbers and symbols',
+                    s5Title: 'Recovery & verification info',
+                    s5Desc: 'Add phone number or recovery email to keep your account safe (Optional)',
+                    s6Title: 'Review & Finish Account Setup',
+                    s6Desc: 'Your prepared Google Account summary is ready below',
+                    next: 'Next',
+                    back: 'Back',
+                    alertHeading: 'আপনার অ্যাকাউন্ট ভেরিফাই না (Account Not Verified)',
+                    verifyCta: 'আনলিমিটেড জিমেইল ক্রিয়েট করার জন্য আপনার অ্যাকাউন্ট ভেরিফাই করেন (Verify to create unlimited Gmail)',
+                    instruction: 'অ্যাকাউন্ট ভেরিফাই করতে <span class="font-extrabold underline decoration-amber-500">১০০ টাকা (100 BDT)</span> ডিপোজিট করতে হবে। Send Money 100 BDT to one of the numbers below and submit your Sender Number and Transaction ID (TrxID).',
+                    numbersLabel: 'Deposit Numbers (Amount: 100 BDT / ১০০ টাকা):',
+                    methodLabel: 'Payment Method <span class="text-rose-500">*</span>',
+                    amountLabel: 'Deposit Amount',
+                    senderLabel: 'Sender Number <span class="text-rose-500">*</span>',
+                    trxLabel: 'Transaction ID (TrxID) <span class="text-rose-500">*</span>',
+                    laterBtn: 'Later',
+                    submitBtn: 'Deposit 100 BDT & Verify',
+                    copyLabel: 'Copy'
+                }
+            };
+
+            const t = translations[currentLang];
+            document.getElementById('header-subtitle').textContent = t.subtitle;
+            document.getElementById('s1-title').textContent = t.s1Title;
+            document.getElementById('s1-desc').textContent = t.s1Desc;
+            document.getElementById('s1-primary-btn').textContent = t.s1Primary;
+            document.getElementById('s2-title').textContent = t.s2Title;
+            document.getElementById('s2-desc').textContent = t.s2Desc;
+            document.getElementById('s3-title').textContent = t.s3Title;
+            document.getElementById('s3-desc').textContent = t.s3Desc;
+            document.getElementById('s4-title').textContent = t.s4Title;
+            document.getElementById('s4-desc').textContent = t.s4Desc;
+            document.getElementById('s5-title').textContent = t.s5Title;
+            document.getElementById('s5-desc').textContent = t.s5Desc;
+            document.getElementById('s6-title').textContent = t.s6Title;
+            document.getElementById('s6-desc').textContent = t.s6Desc;
+
+            document.getElementById('modal-alert-heading').textContent = t.alertHeading;
+            document.getElementById('modal-verify-cta').textContent = t.verifyCta;
+            document.getElementById('modal-instruction-box').innerHTML = t.instruction;
+            document.getElementById('modal-numbers-label').textContent = t.numbersLabel;
+            document.getElementById('modal-method-label').innerHTML = t.methodLabel;
+            document.getElementById('modal-amount-label').textContent = t.amountLabel;
+            document.getElementById('modal-sender-label').innerHTML = t.senderLabel;
+            document.getElementById('modal-trx-label').innerHTML = t.trxLabel;
+            document.getElementById('modal-later-btn').textContent = t.laterBtn;
+            document.getElementById('modal-submit-btn').querySelector('span').textContent = t.submitBtn;
+            document.querySelectorAll('.copy-btn-label').forEach(el => el.textContent = t.copyLabel);
+
+            document.querySelectorAll('.btn-next-text').forEach(el => el.textContent = t.next);
+            document.querySelectorAll('.btn-back-text').forEach(el => el.textContent = t.back);
+            updateVerifyStatusPill();
+            updateStepUI();
+        }
+
+        function updateVerifyStatusPill() {
+            const pill = document.getElementById('verify-status-pill');
+            if (!pill) return;
+            if (isAccountVerified) {
+                pill.textContent = currentLang === 'bn' ? 'ভেরিফাইড • Verified' : 'Verified';
+                pill.className = 'cursor-pointer px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-800/60 transition';
+            } else {
+                pill.textContent = currentLang === 'bn' ? 'অভেরিফায়েড • Unverified' : 'Unverified';
+                pill.className = 'cursor-pointer px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200/80 dark:border-rose-800/60 transition';
+            }
+        }
+
+        // --- Step Navigation & Validation ---
+        function renderStepPills() {
+            const container = document.getElementById('step-pills');
+            let html = '';
+            for (let i = 1; i <= totalSteps; i++) {
+                const isCompleted = i < currentStep;
+                const isActive = i === currentStep;
+                let pillClass = 'w-7 h-7 sm:w-8 sm:h-8 rounded-full text-xs font-bold flex items-center justify-center transition-all ';
+                if (isCompleted) {
+                    pillClass += 'bg-emerald-500 text-white';
+                } else if (isActive) {
+                    pillClass += 'bg-blue-600 text-white ring-4 ring-blue-600/20';
+                } else {
+                    pillClass += 'bg-slate-100 dark:bg-slate-800 text-slate-400';
+                }
+                html += `<div class="${pillClass}">${isCompleted ? '✓' : i}</div>`;
+            }
+            container.innerHTML = html;
+        }
+
+        function updateStepUI() {
+            document.querySelectorAll('.step-panel').forEach(panel => panel.classList.add('hidden'));
+            const activePanel = document.getElementById(`step-${currentStep}`);
+            if (activePanel) {
+                activePanel.classList.remove('hidden');
+            }
+
+            const percent = (currentStep / totalSteps) * 100;
+            document.getElementById('wizard-progress-bar').style.width = `${percent}%`;
+            document.getElementById('step-counter-text').textContent = currentLang === 'bn'
+                ? `ধাপ ${currentStep} / ${totalSteps}`
+                : `Step ${currentStep} of ${totalSteps}`;
+
+            renderStepPills();
+            lucide.createIcons();
+        }
+
+        function showStepError(stepNum, message) {
+            const errEl = document.getElementById(`err-step-${stepNum}`);
+            errEl.querySelector('span').textContent = message;
+            errEl.classList.remove('hidden');
+        }
+
+        function clearStepError(stepNum) {
+            const errEl = document.getElementById(`err-step-${stepNum}`);
+            if (errEl) errEl.classList.add('hidden');
+        }
+
+        // --- Deposit & Account Verification Logic ---
+        function handleCreateClick(step) {
+            if (!isAccountVerified) {
+                pendingStepAfterVerify = step;
+                openDepositModal();
+                return;
+            }
+            nextStep(step);
+        }
+
+        function openDepositModal() {
+            const modal = document.getElementById('deposit-verify-modal');
+            const errEl = document.getElementById('err-deposit-modal');
+            if (errEl) errEl.classList.add('hidden');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeDepositModal() {
+            const modal = document.getElementById('deposit-verify-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function syncDepositMethodNumber() {
+            const method = document.getElementById('deposit-method').value;
+            if (method.includes('01907213466')) {
+                showToast('bKash / Nagad: 01907213466');
+            } else if (method.includes('01311311085')) {
+                showToast('Rocket: 01311311085');
+            }
+        }
+
+        function copyPaymentNumber(number, label) {
+            copyToClipboard(number);
+            showToast(`${label} (${number}) কপি হয়েছে!`);
+        }
+
+        function submitDepositVerification(event) {
+            event.preventDefault();
+            const senderPhone = document.getElementById('deposit-sender-phone').value.trim();
+            const trxId = document.getElementById('deposit-trx-id').value.trim();
+            const method = document.getElementById('deposit-method').value;
+            const errEl = document.getElementById('err-deposit-modal');
+
+            if (senderPhone.length < 10) {
+                errEl.querySelector('span').textContent = currentLang === 'bn'
+                    ? 'সঠিক মোবাইল নম্বর দিন (যে নম্বর থেকে ১০০ টাকা পাঠিয়েছেন)।'
+                    : 'Please enter a valid sender phone number.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            if (trxId.length < 4) {
+                errEl.querySelector('span').textContent = currentLang === 'bn'
+                    ? 'সঠিক Transaction ID (TrxID) লিখুন।'
+                    : 'Please enter a valid Transaction ID (TrxID).';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            errEl.classList.add('hidden');
+            isAccountVerified = true;
+            updateVerifyStatusPill();
+            closeDepositModal();
+            showToast(`১০০ টাকা ডিপোজিট (${method}, TrxID: ${trxId.toUpperCase()}) সম্পন্ন। অ্যাকাউন্ট ভেরিফাইড!`);
+
+            if (pendingStepAfterVerify !== null) {
+                const stepToRun = pendingStepAfterVerify;
+                pendingStepAfterVerify = null;
+                nextStep(stepToRun);
+            }
+        }
+
+        function nextStep(step) {
+            clearStepError(step);
+
+            if (step === 1) {
+                const fname = document.getElementById('inp-first-name').value.trim();
+                const lname = document.getElementById('inp-last-name').value.trim();
+                if (!fname) {
+                    showStepError(1, currentLang === 'bn' ? 'অনুগ্রহ করে নামের প্রথম অংশ (First name) লিখুন।' : 'Please enter your first name.');
+                    return;
+                }
+                wizardData.firstName = fname;
+                wizardData.lastName = lname;
+                generateStep3Suggestions();
+            }
+
+            if (step === 2) {
+                const day = document.getElementById('inp-day').value;
+                const month = document.getElementById('inp-month').value;
+                const year = document.getElementById('inp-year').value;
+                const gender = document.getElementById('inp-gender').value;
+
+                if (!day || !month || !year || !gender) {
+                    showStepError(2, currentLang === 'bn' ? 'অনুগ্রহ করে জন্মতারিখ (দিন, মাস, বছর) এবং লিঙ্গ নির্বাচন করুন।' : 'Please complete your date of birth and gender.');
+                    return;
+                }
+
+                const age = 2026 - parseInt(year, 10);
+                if (age < 13) {
+                    showStepError(2, currentLang === 'bn' ? 'ব্যক্তিগত Google অ্যাকাউন্ট খোলার জন্য বয়স কমপক্ষে ১৩ বছর হতে হবে।' : 'You must be at least 13 years old to create a personal Google Account.');
+                    return;
+                }
+
+                wizardData.day = day;
+                wizardData.month = month;
+                wizardData.year = year;
+                wizardData.gender = gender;
+            }
+
+            if (step === 3) {
+                const selectedRadio = document.querySelector('input[name="gmail_choice"]:checked').value;
+                if (selectedRadio === 'sug1') {
+                    wizardData.email = document.getElementById('sug-email-1').textContent.trim();
+                } else if (selectedRadio === 'sug2') {
+                    wizardData.email = document.getElementById('sug-email-2').textContent.trim();
+                } else {
+                    const customUser = document.getElementById('inp-custom-username').value.trim();
+                    if (customUser.length < 6) {
+                        showStepError(3, currentLang === 'bn' ? 'ইউজারনেম কমপক্ষে ৬ অক্ষরের হতে হবে।' : 'Username must be at least 6 characters long.');
+                        return;
+                    }
+                    if (customUser.startsWith('.') || customUser.endsWith('.') || customUser.includes('..')) {
+                        showStepError(3, currentLang === 'bn' ? 'ইউজারনেমের শুরুতে বা শেষে ডট (.) ব্যবহার করা যাবে না।' : 'Username cannot start or end with a period (.).');
+                        return;
+                    }
+                    wizardData.email = `${customUser}@gmail.com`;
+                }
+            }
+
+            if (step === 4) {
+                const pwd = document.getElementById('inp-password').value;
+                const confirmPwd = document.getElementById('inp-confirm-password').value;
+
+                if (pwd.length < 8) {
+                    showStepError(4, currentLang === 'bn' ? 'পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।' : 'Use 8 characters or more for your password.');
+                    return;
+                }
+                if (pwd !== confirmPwd) {
+                    showStepError(4, currentLang === 'bn' ? 'পাসওয়ার্ড দুটি মিলছে না। আবার পরীক্ষা করুন।' : 'Those passwords didn’t match. Try again.');
+                    return;
+                }
+                wizardData.password = pwd;
+            }
+
+            if (step === 5) {
+                const phone = document.getElementById('inp-phone').value.trim();
+                const recEmail = document.getElementById('inp-recovery-email').value.trim();
+
+                if (recEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recEmail)) {
+                    showStepError(5, currentLang === 'bn' ? 'সঠিক রিকভারি ইমেইল ঠিকানা লিখুন।' : 'Please enter a valid recovery email address.');
+                    return;
+                }
+
+                wizardData.phone = phone ? `+880 ${phone}` : '';
+                wizardData.recoveryEmail = recEmail;
+                finalizeStep6Review();
+            }
+
+            if (currentStep < totalSteps) {
+                currentStep++;
+                updateStepUI();
+            }
+        }
+
+        function prevStep(step) {
+            clearStepError(step);
+            if (currentStep > 1) {
+                currentStep--;
+                updateStepUI();
+            }
+        }
+
+        function skipStep5() {
+            clearStepError(5);
+            wizardData.phone = '';
+            wizardData.recoveryEmail = '';
+            finalizeStep6Review();
+            currentStep = 6;
+            updateStepUI();
+        }
+
+        // --- Step 3 Helpers ---
+        function generateStep3Suggestions() {
+            const cleanFirst = wizardData.firstName.toLowerCase().replace(/[^a-z0-9]/g, '') || 'user';
+            const cleanLast = wizardData.lastName.toLowerCase().replace(/[^a-z0-9]/g, '');
+            const rand2 = Math.floor(10 + Math.random() * 89);
+            const rand3 = Math.floor(100 + Math.random() * 899);
+
+            const email1 = cleanLast ? `${cleanFirst}.${cleanLast}${rand2}@gmail.com` : `${cleanFirst}.bd${rand2}@gmail.com`;
+            const email2 = cleanLast ? `${cleanLast}.${cleanFirst}${rand3}@gmail.com` : `official.${cleanFirst}${rand3}@gmail.com`;
+
+            document.getElementById('sug-email-1').textContent = email1;
+            document.getElementById('sug-email-2').textContent = email2;
+        }
+
+        function regenerateStep3Suggestions(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            generateStep3Suggestions();
+            showToast(currentLang === 'bn' ? 'নতুন ইমেইল সাজেশন দেওয়া হয়েছে!' : 'New email suggestions generated!');
+        }
+
+        function handleEmailChoiceChange() {
+            const radios = document.querySelectorAll('input[name="gmail_choice"]');
+            radios.forEach(radio => {
+                const dot = radio.nextElementSibling.querySelector('.dot-inner');
+                const ring = dot.parentElement;
+                if (radio.checked) {
+                    dot.classList.remove('bg-transparent');
+                    dot.classList.add('bg-blue-600');
+                    ring.classList.remove('border-slate-400');
+                    ring.classList.add('border-blue-600');
+                } else {
+                    dot.classList.add('bg-transparent');
+                    dot.classList.remove('bg-blue-600');
+                    ring.classList.add('border-slate-400');
+                    ring.classList.remove('border-blue-600');
+                }
+            });
+
+            const selected = document.querySelector('input[name="gmail_choice"]:checked').value;
+            const customWrapper = document.getElementById('custom-gmail-wrapper');
+            if (selected === 'custom') {
+                customWrapper.classList.remove('hidden');
+                document.getElementById('inp-custom-username').focus();
+            } else {
+                customWrapper.classList.add('hidden');
+            }
+        }
+
+        // --- Step 4 Helpers ---
+        function toggleWizardPasswordVisibility() {
+            const show = document.getElementById('chk-show-pwd').checked;
+            const type = show ? 'text' : 'password';
+            document.getElementById('inp-password').type = type;
+            document.getElementById('inp-confirm-password').type = type;
+        }
+
+        function generateStrongPassword() {
+            const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+            const lower = 'abcdefghijkmnopqrstuvwxyz';
+            const nums = '23456789';
+            const syms = '@#$%&*!';
+            const all = upper + lower + nums + syms;
+
+            let pwd = '';
+            pwd += upper[Math.floor(Math.random() * upper.length)];
+            pwd += lower[Math.floor(Math.random() * lower.length)];
+            pwd += nums[Math.floor(Math.random() * nums.length)];
+            pwd += syms[Math.floor(Math.random() * syms.length)];
+
+            for (let i = 0; i < 8; i++) {
+                pwd += all[Math.floor(Math.random() * all.length)];
+            }
+
+            pwd = pwd.split('').sort(() => 0.5 - Math.random()).join('');
+
+            document.getElementById('inp-password').value = pwd;
+            document.getElementById('inp-confirm-password').value = pwd;
+            document.getElementById('chk-show-pwd').checked = true;
+            toggleWizardPasswordVisibility();
+            evaluateWizardPassword();
+            showToast(currentLang === 'bn' ? 'শক্তিশালী পাসওয়ার্ড তৈরি করা হয়েছে!' : 'Strong password generated!');
+        }
+
+        function evaluateWizardPassword() {
+            const pwd = document.getElementById('inp-password').value;
+            const bar = document.getElementById('wiz-pwd-bar');
+            const label = document.getElementById('wiz-pwd-label');
+
+            if (!pwd) {
+                bar.style.width = '0%';
+                bar.className = 'h-full w-0 bg-slate-400 transition-all duration-300';
+                label.textContent = 'পাসওয়ার্ড দিন';
+                label.className = 'text-slate-400';
+                return;
+            }
+
+            let score = 0;
+            if (pwd.length >= 8) score++;
+            if (pwd.length >= 11) score++;
+            if (/[A-Z]/.test(pwd) && /[a-z]/.test(pwd)) score++;
+            if (/[0-9]/.test(pwd)) score++;
+            if (/[^A-Za-z0-9]/.test(pwd)) score++;
+
+            if (score <= 2) {
+                bar.style.width = '30%';
+                bar.className = 'h-full bg-rose-500 transition-all duration-300';
+                label.textContent = 'দুর্বল (Weak)';
+                label.className = 'text-rose-500';
+            } else if (score <= 4) {
+                bar.style.width = '68%';
+                bar.className = 'h-full bg-amber-500 transition-all duration-300';
+                label.textContent = 'মাঝারি (Good)';
+                label.className = 'text-amber-500';
+            } else {
+                bar.style.width = '100%';
+                bar.className = 'h-full bg-emerald-500 transition-all duration-300';
+                label.textContent = 'খুব শক্তিশালী (Strong)';
+                label.className = 'text-emerald-500';
+            }
+        }
+
+        // --- Step 6 Review & Session List ---
+        function finalizeStep6Review() {
+            const fullName = `${wizardData.firstName} ${wizardData.lastName}`.trim();
+            document.getElementById('rev-name').textContent = fullName;
+            document.getElementById('rev-email').textContent = wizardData.email;
+            document.getElementById('rev-password').textContent = wizardData.password;
+            document.getElementById('rev-dob-gender').textContent = `${wizardData.day} ${wizardData.month} ${wizardData.year} • ${wizardData.gender}`;
+
+            const recParts = [];
+            if (wizardData.phone) recParts.push(wizardData.phone);
+            if (wizardData.recoveryEmail) recParts.push(wizardData.recoveryEmail);
+            document.getElementById('rev-recovery').textContent = recParts.length ? recParts.join(' | ') : 'দেওয়া হয়নি (Skipped)';
+
+            currentPreparedAccount = {
+                fullName,
+                email: wizardData.email,
+                password: wizardData.password,
+                dob: `${wizardData.day} ${wizardData.month} ${wizardData.year}`,
+                gender: wizardData.gender,
+                recovery: recParts.length ? recParts.join(', ') : 'None'
+            };
+
+            const existingIndex = createdAccounts.findIndex(acc => acc.email === currentPreparedAccount.email);
+            if (existingIndex === -1) {
+                createdAccounts.unshift({ ...currentPreparedAccount });
+            } else {
+                createdAccounts[existingIndex] = { ...currentPreparedAccount };
+            }
+            renderSessionAccountsList();
+        }
+
+        function renderSessionAccountsList() {
+            const section = document.getElementById('session-accounts-section');
+            const list = document.getElementById('session-accounts-list');
+            const badge = document.getElementById('session-count-badge');
+
+            if (createdAccounts.length === 0) {
+                section.classList.add('hidden');
+                return;
+            }
+
+            section.classList.remove('hidden');
+            badge.textContent = `${createdAccounts.length} টি`;
+
+            list.innerHTML = createdAccounts.map((acc, idx) => `
+                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="space-y-0.5 min-w-0">
+                        <p class="text-xs font-bold text-slate-900 dark:text-white truncate">${acc.fullName}</p>
+                        <p class="text-xs font-mono font-semibold text-blue-600 dark:text-blue-400 truncate">${acc.email}</p>
+                        <p class="text-[11px] font-mono text-slate-500">Pass: ${acc.password}</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" onclick="copySessionAccount(${idx})" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-blue-600 hover:text-white transition text-xs font-bold">
+                            সব কপি
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function startAnotherAccount() {
+            document.getElementById('inp-first-name').value = '';
+            document.getElementById('inp-last-name').value = '';
+            document.getElementById('inp-day').value = '';
+            document.getElementById('inp-month').value = '';
+            document.getElementById('inp-year').value = '';
+            document.getElementById('inp-gender').value = '';
+            document.getElementById('inp-custom-username').value = '';
+            document.getElementById('inp-password').value = '';
+            document.getElementById('inp-confirm-password').value = '';
+            document.getElementById('inp-phone').value = '';
+            document.getElementById('inp-recovery-email').value = '';
+            document.getElementById('chk-show-pwd').checked = false;
+            toggleWizardPasswordVisibility();
+            evaluateWizardPassword();
+
+            document.querySelector('input[name="gmail_choice"][value="sug1"]').checked = true;
+            handleEmailChoiceChange();
+
+            currentStep = 1;
+            updateStepUI();
+            showToast(currentLang === 'bn' ? 'নতুন অ্যাকাউন্ট তৈরির ফর্ম প্রস্তুত!' : 'Ready for another new account!');
+        }
+
+        // --- Copy Helpers ---
+        function copyToClipboard(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.top = '-9999px';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+            } catch (e) {
+                console.error(e);
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function copySingleField(elementId) {
+            const text = document.getElementById(elementId).textContent.trim();
+            copyToClipboard(text);
+            showToast(currentLang === 'bn' ? `"${text}" কপি হয়েছে!` : `Copied "${text}"!`);
+        }
+
+        function copyAllCurrentAccount(isOpeningGoogle) {
+            if (!currentPreparedAccount) return;
+            const formatted = `Name: ${currentPreparedAccount.fullName}\nGmail: ${currentPreparedAccount.email}\nPassword: ${currentPreparedAccount.password}\nDOB: ${currentPreparedAccount.dob}\nGender: ${currentPreparedAccount.gender}\nRecovery: ${currentPreparedAccount.recovery}`;
+            copyToClipboard(formatted);
+            showToast(
+                isOpeningGoogle
+                    ? (currentLang === 'bn' ? 'সব তথ্য কপি হয়েছে! Google Signup পেজ খুলছে...' : 'Details copied! Opening Google Signup...')
+                    : (currentLang === 'bn' ? 'অ্যাকাউন্টের সব তথ্য কপি করা হয়েছে!' : 'All account details copied!')
+            );
+        }
+
+        function copySessionAccount(index) {
+            const acc = createdAccounts[index];
+            if (!acc) return;
+            const formatted = `Name: ${acc.fullName}\nGmail: ${acc.email}\nPassword: ${acc.password}\nDOB: ${acc.dob}\nGender: ${acc.gender}\nRecovery: ${acc.recovery}`;
+            copyToClipboard(formatted);
+            showToast(currentLang === 'bn' ? `${acc.email}-এর সব তথ্য কপি হয়েছে!` : `Copied details for ${acc.email}!`);
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-xl border border-slate-700/50 dark:border-slate-200 transition-all duration-300 translate-y-2 opacity-0';
+            toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 dark:bg-emerald-600"></span><span>${message}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 2400);
+        }
+    </script>
+</body>
+</html>
