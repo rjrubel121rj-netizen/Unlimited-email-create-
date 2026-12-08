@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Unlimited Gmail Create — ধাপে ধাপে Gmail অ্যাকাউন্ট তৈরি করুন</title>
+    <title>Unlimited Gmail Create — প্রিমিয়াম Gmail অ্যাকাউন্ট সেটআপ</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Hind Siliguri & Inter -->
+    <!-- Google Fonts: Hind Siliguri, Plus Jakarta Sans & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <script>
@@ -18,7 +18,7 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Hind Siliguri', 'Inter', 'sans-serif'],
+                        sans: ['Hind Siliguri', 'Plus Jakarta Sans', 'Inter', 'sans-serif'],
                         mono: ['Inter', 'monospace'],
                     }
                 }
@@ -26,6 +26,7 @@
         }
     </script>
     <style>
+        /* Step transition animation */
         @keyframes stepFadeSlide {
             from {
                 opacity: 0;
@@ -39,29 +40,212 @@
         .step-animate {
             animation: stepFadeSlide 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
-        /* Custom radio ring styling */
+        /* Active radio card styling */
         input[type="radio"]:checked + .radio-card {
             border-color: #2563eb;
-            background-color: rgba(37, 99, 235, 0.05);
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.06), rgba(99, 102, 241, 0.04));
+            box-shadow: 0 8px 24px -10px rgba(37, 99, 235, 0.35);
         }
         .dark input[type="radio"]:checked + .radio-card {
             border-color: #60a5fa;
-            background-color: rgba(96, 165, 250, 0.08);
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.12), rgba(99, 102, 241, 0.08));
+            box-shadow: 0 8px 24px -10px rgba(96, 165, 250, 0.25);
+        }
+        .glass-card {
+            backdrop-filter: blur(14px);
         }
     </style>
 </head>
-<body class="bg-[#f0f4f9] text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-blue-600 selection:text-white">
+<body class="bg-[#eef3fa] text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-blue-600 selection:text-white relative overflow-x-hidden">
+
+    <!-- Subtle Ambient Premium Background Glows -->
+    <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+        <div class="absolute -top-28 -left-24 w-80 h-80 rounded-full bg-blue-500/10 dark:bg-blue-500/10 blur-3xl"></div>
+        <div class="absolute top-40 -right-24 w-96 h-96 rounded-full bg-indigo-500/10 dark:bg-indigo-600/10 blur-3xl"></div>
+        <div class="absolute bottom-10 left-1/3 w-80 h-80 rounded-full bg-amber-400/10 dark:bg-amber-500/5 blur-3xl"></div>
+    </div>
 
     <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- Account Verification & 100 Tk Deposit Modal -->
+    <!-- Support Contact Popup Modal (No Phone Number Shown, Direct WhatsApp Link) -->
+    <div id="support-popunder-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm overflow-y-auto" role="dialog" aria-modal="true">
+        <div class="bg-white dark:bg-slate-900 border border-emerald-200/80 dark:border-emerald-800/60 rounded-3xl max-w-md w-full shadow-2xl overflow-hidden my-auto step-animate">
+            <!-- Modal Header -->
+            <div class="px-5 sm:px-6 py-4 bg-gradient-to-r from-emerald-600/15 via-teal-500/15 to-blue-600/15 dark:from-emerald-500/15 dark:via-teal-500/10 dark:to-blue-500/10 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-lg shadow-emerald-600/25 shrink-0">
+                        <i data-lucide="headphones" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
+                                Support Contact
+                            </h3>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
+                                Live Admin
+                            </span>
+                        </div>
+                        <p class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 mt-0.5">
+                            সরাসরি এডমিন সাপোর্ট ও আইপি সার্ভিস
+                        </p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeSupportModal()" class="p-2 rounded-xl text-slate-500 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition shrink-0" aria-label="Close Support Modal">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-5 sm:p-6 space-y-4">
+                <div class="p-4 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 leading-relaxed">
+                    আনলিমিটেড জিমেইল তৈরি করার জন্য আইপি বা সাপোর্ট নিতে নিচের বাটনে ক্লিক করে সরাসরি WhatsApp-এ যোগাযোগ করুন।
+                </div>
+
+                <!-- Direct WhatsApp Action Buttons -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pt-1">
+                    <button type="button" onclick="closeSupportModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-center">
+                        পরে দেখব
+                    </button>
+                    <a href="https://wa.me/8801907213466" target="_blank" rel="noopener noreferrer" onclick="closeSupportModal()" class="px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 transition">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i>
+                        <span>Support Contact</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- IP Packages Separate Window -->
+    <div id="ip-packages-window" class="fixed inset-0 z-[80] hidden items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="ip-window-title">
+        <div class="relative w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-3xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 shadow-2xl p-4 sm:p-6">
+            <div class="sticky top-0 z-10 -mx-4 -mt-4 sm:-mx-6 sm:-mt-6 px-4 sm:px-6 py-4 mb-4 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400">SERVICE MENU</p>
+                    <h2 id="ip-window-title" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">IP Service Packages</h2>
+                </div>
+                <button type="button" onclick="closeIpPackagesWindow()" class="p-2 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-800" aria-label="Close packages"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+        <section id="ip-packages" class="scroll-mt-24 space-y-4">
+            <div class="flex items-end justify-between gap-3">
+                <div>
+                    <p class="text-xs font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400">IP SERVICE</p>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-1">IP Service Packages</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">এই আইপিগুলো শুধুমাত্র জিমেইল অ্যাকাউন্ট তৈরি করার জন্য।</p>
+                </div>
+                <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">৪টি প্যাকেজ</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <article class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
+                    <p class="text-xs font-bold text-slate-500 dark:text-slate-400">১ মাস</p><p class="text-2xl font-black text-slate-900 dark:text-white my-2">৳২০০</p>
+                    <button onclick="openIpPaymentModal('১ মাস',200)" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold">Order Now</button>
+                </article>
+                <article class="rounded-2xl border border-blue-300 dark:border-blue-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
+                    <p class="text-xs font-bold text-slate-500 dark:text-slate-400">৩ মাস</p><p class="text-2xl font-black text-slate-900 dark:text-white my-2">৳৫০০</p>
+                    <button onclick="openIpPaymentModal('৩ মাস',500)" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold">Order Now</button>
+                </article>
+                <article class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
+                    <p class="text-xs font-bold text-slate-500 dark:text-slate-400">৬ মাস</p><p class="text-2xl font-black text-slate-900 dark:text-white my-2">৳৮০০</p>
+                    <button onclick="openIpPaymentModal('৬ মাস',800)" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold">Order Now</button>
+                </article>
+                <article class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
+                    <p class="text-xs font-bold text-slate-500 dark:text-slate-400">১ বছর</p><p class="text-2xl font-black text-slate-900 dark:text-white my-2">৳১,২০০</p>
+                    <button onclick="openIpPaymentModal('১ বছর',1200)" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold">Order Now</button>
+                </article>
+            </div>
+            <div class="rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 p-4 text-xs sm:text-sm text-amber-950 dark:text-amber-200 leading-relaxed">
+                <strong class="block text-sm sm:text-base mb-2">📋 অর্ডার করার নিয়ম</strong>
+                <ol class="list-decimal pl-5 space-y-1.5">
+                    <li>আপনার প্রয়োজন অনুযায়ী IP প্যাকেজ নির্বাচন করুন।</li>
+                    <li>পছন্দের প্যাকেজের <strong>Order Now</strong> বাটনে ক্লিক করুন।</li>
+                    <li>স্ক্রিনে দেওয়া নম্বর সিলেক্ট করে টাকা Send Money করুন।</li>
+                    <li>WhatsApp-এ অর্ডার মেসেজ পাঠান।</li>
+                    <li>অ্যাডমিনের সঙ্গে যোগাযোগ করে পেমেন্ট সম্পন্ন করুন।</li>
+                    <li>পেমেন্ট নিশ্চিত হলে আপনার নির্বাচিত IP প্যাকেজটি চালু করা হবে।</li>
+                </ol>
+                <p class="mt-3 pt-3 border-t border-amber-300/70 dark:border-amber-800"><strong>বিশেষ দ্রষ্টব্য:</strong> এই আইপিগুলো শুধুমাত্র জিমেইল অ্যাকাউন্ট তৈরি করার জন্য।</p>
+            </div>
+        </section>
+
+
+        </div>
+    </div>
+
+    <!-- IP Package Payment Window -->
+    <div id="ip-payment-modal" class="fixed inset-0 z-[90] hidden items-center justify-center p-3 sm:p-5 bg-slate-950/80 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="ip-payment-title">
+        <div class="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-extrabold text-blue-600 dark:text-blue-400">SECURE PAYMENT</p>
+                    <h3 id="ip-payment-title" class="text-lg font-extrabold text-slate-900 dark:text-white">পেমেন্ট অপশন</h3>
+                </div>
+                <button type="button" onclick="closeIpPaymentModal()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Close payment"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div class="rounded-2xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900 p-3">
+                    <p class="text-xs text-blue-700 dark:text-blue-300 font-bold">আপনার নির্বাচিত প্যাকেজ</p>
+                    <div class="flex justify-between items-center mt-1 gap-3">
+                        <p id="ip-selected-duration" class="font-extrabold text-slate-900 dark:text-white">—</p>
+                        <p id="ip-selected-amount" class="text-xl font-black text-blue-700 dark:text-blue-300">৳০</p>
+                    </div>
+                </div>
+                <div>
+                    <label for="ip-payment-method" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">পেমেন্ট মাধ্যম নির্বাচন করুন</label>
+                    <select id="ip-payment-method" onchange="updateIpPaymentNumber()" class="w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-bold">
+                        <option value="bKash">bKash</option>
+                        <option value="Nagad">Nagad</option>
+                        <option value="Rocket">Rocket</option>
+                    </select>
+                </div>
+                <div class="rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4">
+                    <p class="text-xs text-slate-500 dark:text-slate-400 font-semibold">নিচের নম্বরে Send Money করুন</p>
+                    <div class="flex items-center justify-between gap-3 mt-2">
+                        <div>
+                            <p id="ip-payment-method-name" class="text-xs font-extrabold text-blue-600 dark:text-blue-400">bKash</p>
+                            <p id="ip-payment-number" class="font-mono text-xl font-black text-slate-900 dark:text-white">01907213466</p>
+                        </div>
+                        <button type="button" onclick="copyIpPaymentNumber()" class="px-3 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold flex items-center gap-1.5"><i data-lucide="copy" class="w-4 h-4"></i> কপি</button>
+                    </div>
+                </div>
+                <div class="text-xs leading-relaxed text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 rounded-xl p-3.5">
+                    <p class="font-extrabold text-sm mb-2">💳 পেমেন্ট করার নিয়ম</p>
+                    <ol class="list-decimal pl-5 space-y-1.5">
+                        <li>আপনার পছন্দের পেমেন্ট মাধ্যম (bKash / Nagad / Rocket) নির্বাচন করুন।</li>
+                        <li>স্ক্রিনে দেখানো নম্বরটি কপি করুন।</li>
+                        <li>নির্বাচিত নম্বরে প্যাকেজের সম্পূর্ণ টাকা Send Money করুন।</li>
+                        <li>পেমেন্টের Transaction ID (TrxID) সংরক্ষণ করুন।</li>
+                        <li>WhatsApp-এ অ্যাডমিনকে পেমেন্টের তথ্য পাঠান।</li>
+                        <li>অ্যাডমিন পেমেন্ট যাচাই করার পর আপনার IP প্যাকেজ চালু করে দেবেন।</li>
+                    </ol>
+                    <p class="font-bold mt-3">নোট: টাকা পাঠানোর আগে নম্বর ও প্যাকেজের মূল্য ভালোভাবে যাচাই করুন।</p>
+                </div>
+                <div class="space-y-3">
+                    <div>
+                        <label for="ip-sender-number" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">যে নম্বর থেকে টাকা পাঠিয়েছেন <span class="text-rose-500">*</span></label>
+                        <input id="ip-sender-number" type="tel" inputmode="numeric" maxlength="11" placeholder="01XXXXXXXXX" class="w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-bold">
+                        <p id="ip-sender-error" class="hidden text-xs text-rose-600 mt-1">সঠিক ১১ সংখ্যার বাংলাদেশি মোবাইল নম্বর দিন।</p>
+                    </div>
+                    <div>
+                        <label for="ip-trx-id" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Transaction ID (TrxID) <span class="text-rose-500">*</span></label>
+                        <input id="ip-trx-id" type="text" maxlength="20" autocomplete="off" placeholder="আপনার TrxID লিখুন" class="w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-bold uppercase">
+                        <p id="ip-trx-error" class="hidden text-xs text-rose-600 mt-1">সঠিক TrxID দিন (৮–২০টি ইংরেজি অক্ষর বা সংখ্যা)।</p>
+                    </div>
+                    <p id="ip-payment-submit-error" class="hidden text-sm text-rose-600 font-semibold" role="alert"></p>
+                </div>
+                <button type="button" onclick="submitIpPaymentDetails()" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold flex items-center justify-center gap-2"><i data-lucide="send" class="w-4 h-4"></i> পেমেন্ট তথ্য Submit করুন</button>
+                <button type="button" onclick="closeIpPaymentModal()" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-bold">পরে করব</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Account Verification & 300 Tk Deposit Modal -->
     <div id="deposit-verify-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm overflow-y-auto" role="dialog" aria-modal="true">
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden my-auto step-animate">
             <!-- Modal Header -->
             <div class="px-5 sm:px-6 py-4 bg-gradient-to-r from-rose-500/15 via-amber-500/15 to-blue-600/15 dark:from-rose-500/10 dark:via-amber-500/10 dark:to-blue-500/10 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-3">
                 <div class="flex items-start gap-3">
-                    <div class="w-10 h-10 rounded-2xl bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 mt-0.5">
+                    <div class="w-10 h-10 rounded-2xl bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
                         <i data-lucide="shield-alert" class="w-5 h-5"></i>
                     </div>
                     <div>
@@ -80,15 +264,15 @@
 
             <!-- Modal Body -->
             <div class="p-5 sm:p-6 space-y-4">
-                <!-- Required 100 Tk Deposit Instruction -->
+                <!-- Required 300 Tk Deposit Instruction -->
                 <div id="modal-instruction-box" class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/70 text-xs sm:text-sm text-amber-950 dark:text-amber-200 font-semibold leading-relaxed">
-                    অ্যাকাউন্ট ভেরিফাই করতে <span class="font-extrabold underline decoration-amber-500">১০০ টাকা</span> ডিপোজিট করতে হবে। নিচের নম্বরগুলোতে <span class="font-mono font-extrabold">১০০ টাকা</span> Send Money করে আপনার Sender Number এবং Transaction ID (TrxID) দিয়ে ভেরিফিকেশন সম্পন্ন করুন।
+                    অ্যাকাউন্ট ভেরিফাই করতে <span class="font-extrabold underline decoration-amber-500">৩০০ টাকা</span> ডিপোজিট করতে হবে। নিচের নম্বরগুলোতে <span class="font-mono font-extrabold">৩০০ টাকা</span> Send Money করে আপনার Sender Number এবং Transaction ID (TrxID) দিয়ে ভেরিফিকেশন সম্পন্ন করুন।
                 </div>
 
                 <!-- Payment Numbers Cards -->
                 <div class="space-y-2.5">
                     <p id="modal-numbers-label" class="text-xs font-bold text-slate-600 dark:text-slate-300">
-                        ডিপোজিট নম্বরসমূহ (পরিমাণ: ১০০ টাকা):
+                        ডিপোজিট নম্বরসমূহ (পরিমাণ: ৩০০ টাকা):
                     </p>
 
                     <!-- bKash & Nagad Number -->
@@ -101,7 +285,7 @@
                             </div>
                             <p class="font-mono text-base font-extrabold text-slate-900 dark:text-white mt-1 select-all">01907213466</p>
                         </div>
-                        <button type="button" onclick="copyPaymentNumber('01907213466', 'bKash / Nagad')" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 shrink-0 transition">
+                        <button type="button" onclick="copyPaymentNumber('01907213466', 'bKash / Nagad')" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 shrink-0 transition shadow-sm">
                             <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                             <span class="copy-btn-label">কপি</span>
                         </button>
@@ -116,7 +300,7 @@
                             </div>
                             <p class="font-mono text-base font-extrabold text-slate-900 dark:text-white mt-1 select-all">01311311085</p>
                         </div>
-                        <button type="button" onclick="copyPaymentNumber('01311311085', 'Rocket')" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 shrink-0 transition">
+                        <button type="button" onclick="copyPaymentNumber('01311311085', 'Rocket')" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 shrink-0 transition shadow-sm">
                             <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                             <span class="copy-btn-label">কপি</span>
                         </button>
@@ -140,7 +324,7 @@
                             <label id="modal-amount-label" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                                 ডিপোজিটের পরিমাণ
                             </label>
-                            <input type="text" value="১০০ টাকা (100 BDT)" readonly class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-extrabold text-emerald-600 dark:text-emerald-400 cursor-not-allowed">
+                            <input type="text" value="৩০০ টাকা (300 BDT)" readonly class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-extrabold text-emerald-600 dark:text-emerald-400 cursor-not-allowed">
                         </div>
                     </div>
 
@@ -168,9 +352,9 @@
                         <button type="button" onclick="closeDepositModal()" id="modal-later-btn" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                             পরে করব
                         </button>
-                        <button type="submit" id="modal-submit-btn" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-blue-600/20 flex items-center gap-2 transition">
+                        <button type="submit" id="modal-submit-btn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-blue-600/25 flex items-center gap-2 transition">
                             <i data-lucide="badge-check" class="w-4 h-4"></i>
-                            <span>১০০ টাকা ডিপোজিট ও ভেরিফাই করুন</span>
+                            <span>৩০০ টাকা ডিপোজিট ও ভেরিফাই করুন</span>
                         </button>
                     </div>
                 </form>
@@ -178,18 +362,27 @@
         </div>
     </div>
 
-    <!-- Top Header -->
-    <header class="w-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 sticky top-0 z-40">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-            <!-- Brand -->
-            <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-rose-500 flex items-center justify-center text-white shadow-md shadow-blue-500/20 shrink-0">
+    <!-- Top Sticky Header -->
+    <header class="w-full bg-white/85 dark:bg-slate-900/85 glass-card border-b border-slate-200/80 dark:border-slate-800 sticky top-0 z-40">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
+            <!-- Brand & PRO Badge -->
+            <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                <button type="button" onclick="toggleSiteMenu(true)" class="shrink-0 flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition text-slate-700 dark:text-slate-200" aria-label="Open Main Menu" title="Main Menu">
+                    <i data-lucide="more-vertical" class="w-4 h-4"></i>
+                    <span class="text-[10px] sm:text-xs font-extrabold whitespace-nowrap">Main Menu</span>
+                </button>
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-amber-500 flex items-center justify-center text-white shadow-lg shadow-blue-600/25 shrink-0">
                     <i data-lucide="mail-plus" class="w-5 h-5"></i>
                 </div>
                 <div class="min-w-0">
-                    <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight truncate">
-                        Unlimited Gmail Create
-                    </h1>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight truncate">
+                            Unlimited Gmail Create
+                        </h1>
+                        <span class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-100/90 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60">
+                            <i data-lucide="crown" class="w-3 h-3"></i> PRO
+                        </span>
+                    </div>
                     <p id="header-subtitle" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium truncate">
                         ধাপে ধাপে নতুন Gmail অ্যাকাউন্ট তৈরি করুন
                     </p>
@@ -197,8 +390,8 @@
             </div>
 
             <!-- Controls: Language Toggle & Dark Mode -->
-            <div class="flex items-center gap-2 shrink-0">
-                <button type="button" onclick="toggleLanguage()" id="lang-btn" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition flex items-center gap-1.5">
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button type="button" onclick="toggleLanguage()" id="lang-btn" class="px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition flex items-center gap-1.5">
                     <i data-lucide="languages" class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400"></i>
                     <span id="lang-label">English</span>
                 </button>
@@ -210,15 +403,72 @@
         </div>
     </header>
 
+    <!-- Navigation Drawer -->
+    <div id="site-menu-backdrop" class="fixed inset-0 z-[60] hidden bg-slate-950/60 backdrop-blur-sm" onclick="toggleSiteMenu(false)"></div>
+    <aside id="site-menu" class="fixed top-0 right-0 z-[70] h-full w-[min(88vw,360px)] translate-x-full bg-white dark:bg-slate-900 shadow-2xl border-l border-slate-200 dark:border-slate-800 transition-transform duration-300" aria-label="Main menu">
+        <div class="p-5 flex items-center justify-between border-b border-slate-200 dark:border-slate-800">
+            <div>
+                <p class="font-extrabold text-slate-900 dark:text-white">মেনু</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400">সার্ভিস ও প্রয়োজনীয় লিংক</p>
+            </div>
+            <button type="button" onclick="toggleSiteMenu(false)" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Close menu"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <nav class="p-4 space-y-2">
+            <a href="#" onclick="toggleSiteMenu(false); window.scrollTo({top: 0, behavior: 'smooth'}); return false;" class="flex items-center gap-3 p-3 rounded-xl bg-slate-100 dark:bg-slate-800 font-extrabold text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i> Dashboard
+            </a>
+            <button type="button" onclick="toggleSiteMenu(false); openIpPackagesWindow()" class="w-full text-left flex items-center gap-3 p-3 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 font-extrabold border border-blue-200 dark:border-blue-900">
+                <i data-lucide="globe" class="w-5 h-5"></i> IP Service Packages
+                <i data-lucide="external-link" class="w-4 h-4 ml-auto"></i>
+            </button>
+            <a href="#wizard-card" onclick="toggleSiteMenu(false)" class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-bold"><i data-lucide="list-checks" class="w-5 h-5"></i> Gmail Setup Guide</a>
+            <a href="#wizard-card" onclick="toggleSiteMenu(false); setTimeout(openDepositModal,250)" class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-bold"><i data-lucide="shield-check" class="w-5 h-5"></i> Account Verification</a>
+            <a href="#session-accounts-section" onclick="toggleSiteMenu(false)" class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-bold"><i data-lucide="users" class="w-5 h-5"></i> Created Account List</a>
+            <a href="#welcome-guide-section" onclick="toggleSiteMenu(false)" class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-bold"><i data-lucide="book-open" class="w-5 h-5"></i> Guides & Tips</a>
+            <a href="https://wa.me/8801907213466" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 p-3 rounded-xl hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 font-bold"><i data-lucide="message-circle" class="w-5 h-5"></i> WhatsApp Support</a>
+        </nav>
+        <div class="absolute bottom-0 inset-x-0 p-4 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">এই আইপিগুলো শুধুমাত্র জিমেইল অ্যাকাউন্ট তৈরি করার জন্য।</div>
+    </aside>
+
     <!-- Main Content Area -->
-    <main class="flex-grow max-w-2xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6">
+    <main class="flex-grow max-w-2xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-8 space-y-6">
+
+        <!-- Prominent Top Support Contact Banner (Immediate WhatsApp Redirect, No Number Shown) -->
+        <a href="https://wa.me/8801907213466" target="_blank" rel="noopener noreferrer" id="top-support-contact-banner" class="group block rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-blue-600 p-[2px] shadow-xl shadow-emerald-600/20 hover:shadow-2xl hover:shadow-emerald-600/30 transition-all">
+            <div class="rounded-[14px] bg-white dark:bg-slate-900 px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-md shadow-emerald-600/25 shrink-0 group-hover:scale-105 transition-transform">
+                        <i data-lucide="headphones" class="w-5 h-5"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
+                                Support Contact
+                            </span>
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                Direct WhatsApp
+                            </span>
+                        </div>
+                        <p id="top-support-banner-desc" class="text-xs text-slate-600 dark:text-slate-300 truncate mt-0.5">
+                            আইপি বা যেকোনো সাপোর্টের জন্য এখানে ক্লিক করুন — সরাসরি WhatsApp-এ নিয়ে যাবে
+                        </p>
+                    </div>
+                </div>
+
+                <span class="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 group-hover:from-emerald-700 group-hover:to-teal-700 text-white text-xs font-extrabold flex items-center gap-1.5 shrink-0 shadow-md shadow-emerald-600/20 transition">
+                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                    <span>Chat Now</span>
+                </span>
+            </div>
+        </a>
 
         <!-- Interactive 6-Step Wizard Card -->
-        <section id="wizard-card" class="bg-white dark:bg-slate-900 rounded-3xl shadow-xl shadow-slate-200/60 dark:shadow-none border border-slate-200/80 dark:border-slate-800 overflow-hidden">
+        <section id="wizard-card" class="bg-white/95 dark:bg-slate-900/95 glass-card rounded-3xl shadow-2xl shadow-slate-300/50 dark:shadow-none border border-slate-200/90 dark:border-slate-800 overflow-hidden">
             
             <!-- Top Progress Bar -->
             <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800">
-                <div id="wizard-progress-bar" class="h-full bg-blue-600 dark:bg-blue-500 transition-all duration-300" style="width: 16.66%;"></div>
+                <div id="wizard-progress-bar" class="h-full bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-500 transition-all duration-300" style="width: 16.66%;"></div>
             </div>
 
             <!-- Step Pills Header (1 to 6) -->
@@ -234,20 +484,39 @@
             <!-- Wizard Body -->
             <div class="p-5 sm:p-8">
 
-                <!-- Google-style mini badge -->
-                <div class="flex items-center justify-between gap-2 mb-4">
-                    <div class="flex items-center gap-2">
-                        <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24">
-                            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
-                            <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.11-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.23 1.18-3.26 0-6.02-2.2-7-5.16H1.01v3.14C3.05 21.2 7.24 24 12 24Z"/>
-                            <path fill="#FBBC05" d="M5 14.01c-.25-.74-.39-1.54-.39-2.36 0-.82.14-1.62.39-2.36V6.15H1.01C.37 7.43 0 8.87 0 10.39s.37 2.96 1.01 4.24l3.99-3.12Z"/>
-                            <path fill="#EA4335" d="M12 4.75c1.79 0 3.41.62 4.68 1.82l3.51-3.51C18.07 1.19 15.3 0 12 0 7.24 0 3.05 2.8 1.01 6.85l3.99 3.14c.98-2.96 3.74-5.24 7-5.24Z"/>
-                        </svg>
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Google Account Setup</span>
+                <!-- Google Gmail Set-up Badge + Verify Action Button + IP Notice Banner -->
+                <div class="mb-5 p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-slate-50 via-blue-50/50 to-indigo-50/50 dark:from-slate-950 dark:via-blue-950/20 dark:to-indigo-950/20 border border-slate-200/80 dark:border-slate-800 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24">
+                                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                                <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.11-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.23 1.18-3.26 0-6.02-2.2-7-5.16H1.01v3.14C3.05 21.2 7.24 24 12 24Z"/>
+                                <path fill="#FBBC05" d="M5 14.01c-.25-.74-.39-1.54-.39-2.36 0-.82.14-1.62.39-2.36V6.15H1.01C.37 7.43 0 8.87 0 10.39s.37 2.96 1.01 4.24l3.99-3.12Z"/>
+                                <path fill="#EA4335" d="M12 4.75c1.79 0 3.41.62 4.68 1.82l3.51-3.51C18.07 1.19 15.3 0 12 0 7.24 0 3.05 2.8 1.01 6.85l3.99 3.14c.98-2.96 3.74-5.24 7-5.24Z"/>
+                            </svg>
+                            <span id="google-setup-badge-text" class="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                                Google Gmail Set-up
+                            </span>
+                        </div>
+
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <button type="button" onclick="openDepositModal()" id="top-verify-action-btn" class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition flex items-center gap-1">
+                                <i data-lucide="shield-check" class="w-3 h-3"></i>
+                                <span>আপনার ভেরিফাই করুন</span>
+                            </button>
+                            <span id="verify-status-pill" onclick="openDepositModal()" class="cursor-pointer px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200/80 dark:border-rose-800/60 transition">
+                                অভেরিফায়েড • Unverified
+                            </span>
+                        </div>
                     </div>
-                    <span id="verify-status-pill" onclick="openDepositModal()" class="cursor-pointer px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200/80 dark:border-rose-800/60 transition">
-                        অভেরিফায়েড • Unverified
-                    </span>
+
+                    <a href="https://wa.me/8801907213466" target="_blank" rel="noopener noreferrer" id="ip-admin-notice-text" class="text-xs font-bold text-indigo-900 dark:text-indigo-200 bg-white/80 dark:bg-slate-900/80 hover:bg-indigo-50 dark:hover:bg-slate-800 px-3 py-2 rounded-xl border border-indigo-200/70 dark:border-indigo-800/60 flex items-center justify-between gap-2 transition">
+                        <span class="flex items-center gap-2">
+                            <i data-lucide="globe" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0"></i>
+                            <span>আনলিমিটেড জিমেইল তৈরি করার জন্য আইপি নিতে Support Contact-এ ক্লিক করুন</span>
+                        </span>
+                        <i data-lucide="external-link" class="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0"></i>
+                    </a>
                 </div>
 
                 <!-- ==================== STEP 1: ENTER YOUR NAME ==================== -->
@@ -279,7 +548,7 @@
                     </p>
 
                     <div class="pt-4 flex justify-end">
-                        <button type="button" onclick="handleCreateClick(1)" class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-600/20 transition flex items-center gap-2">
+                        <button type="button" onclick="handleCreateClick(1)" class="px-6 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm shadow-lg shadow-blue-600/25 transition flex items-center gap-2">
                             <i data-lucide="user-plus" class="w-4 h-4"></i>
                             <span id="s1-primary-btn">Gmail অ্যাকাউন্ট তৈরি করুন</span>
                             <i data-lucide="arrow-right" class="w-4 h-4"></i>
@@ -638,8 +907,8 @@
             <div id="session-accounts-list" class="space-y-2.5"></div>
         </section>
 
-        <!-- Bengali Welcome & Unlimited Gmail Guide Section (No "গুরুত্বপূর্ণ নোটিশ" heading) -->
-        <section id="welcome-guide-section" class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 sm:p-7 shadow-sm space-y-5">
+        <!-- Bengali Welcome & Unlimited Gmail Guide Section -->
+        <section id="welcome-guide-section" class="rounded-3xl bg-white/95 dark:bg-slate-900/95 glass-card border border-slate-200/80 dark:border-slate-800 p-5 sm:p-7 shadow-lg shadow-slate-200/40 dark:shadow-none space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
                 <div class="flex items-center gap-3">
                     <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-blue-600/20 shrink-0">
@@ -654,12 +923,12 @@
                 </div>
                 <button type="button" onclick="openDepositModal()" class="px-3.5 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-100 dark:hover:bg-amber-900/60 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs font-extrabold flex items-center gap-1.5 shrink-0 transition">
                     <i data-lucide="wallet" class="w-4 h-4"></i>
-                    <span>অ্যাকাউন্ট ভেরিফাই (১০০ টাকা)</span>
+                    <span>অ্যাকাউন্ট ভেরিফাই (৩০০ টাকা)</span>
                 </button>
             </div>
 
             <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                আমাদের প্ল্যাটফর্মে আপনাকে স্বাগতম! এখান থেকে আপনি ধাপে ধাপে নির্ভুল তথ্য সাজিয়ে নতুন জিমেইল (Gmail) অ্যাকাউন্ট তৈরির কাজ গুছিয়ে নিতে পারবেন, ইউনিক ইউজারনেম ও শক্তিশালী পাসওয়ার্ড তৈরি করতে পারবেন এবং তৈরি করা প্রতিটি অ্যাকাউন্টের তথ্য সহজে সংরক্ষণ করতে পারবেন।
+                আমাদের প্রিমিয়াম প্ল্যাটফর্মে আপনাকে স্বাগতম! এখান থেকে আপনি ধাপে ধাপে নির্ভুল তথ্য সাজিয়ে নতুন জিমেইল (Gmail) অ্যাকাউন্ট তৈরির কাজ গুছিয়ে নিতে পারবেন, ইউনিক ইউজারনেম ও শক্তিশালী পাসওয়ার্ড তৈরি করতে পারবেন এবং তৈরি করা প্রতিটি অ্যাকাউন্টের তথ্য সহজে সংরক্ষণ করতে পারবেন।
             </p>
 
             <!-- How to Open Unlimited Gmail Step-by-Step Detail -->
@@ -673,7 +942,7 @@
                     <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 space-y-1">
                         <p class="font-extrabold text-slate-900 dark:text-white">১. অ্যাকাউন্ট ভেরিফিকেশন ও প্রথম ধাপ শুরু:</p>
                         <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
-                            প্রথমে <strong>First Name</strong> ও <strong>Last Name</strong> লিখে অ্যাকাউন্ট তৈরির বাটনে ক্লিক করুন। অ্যাকাউন্ট ভেরিফাই না থাকলে ১০০ টাকা ডিপোজিট করে ভেরিফিকেশন সম্পন্ন করুন এবং পরের ধাপে এগিয়ে যান।
+                            প্রথমে <strong>First Name</strong> ও <strong>Last Name</strong> লিখে অ্যাকাউন্ট তৈরির বাটনে ক্লিক করুন। অ্যাকাউন্ট ভেরিফাই না থাকলে ৩০০ টাকা ডিপোজিট করে ভেরিফিকেশন সম্পন্ন করুন এবং পরের ধাপে এগিয়ে যান।
                         </p>
                     </div>
 
@@ -701,8 +970,30 @@
             </div>
         </section>
 
-        <!-- Clean Bengali Trust & Platform Footer Card (Strictly No Support Section or Phone Numbers) -->
-        <footer id="dashboard-trust-footer" class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 sm:p-7 shadow-sm space-y-5">
+        <!-- Support Contact Card + Platform Trust Footer (No Phone Number Shown) -->
+        <footer id="dashboard-trust-footer" class="rounded-3xl bg-white/95 dark:bg-slate-900/95 glass-card border border-slate-200/80 dark:border-slate-800 p-5 sm:p-7 shadow-lg shadow-slate-200/40 dark:shadow-none space-y-5">
+            <!-- Direct WhatsApp Support Contact Box -->
+            <div class="p-4 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50/70 to-blue-50/60 dark:from-emerald-950/50 dark:via-teal-950/30 dark:to-blue-950/30 border border-emerald-200/80 dark:border-emerald-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+                <div class="flex items-start sm:items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-md shadow-emerald-600/25 shrink-0">
+                        <i data-lucide="headphones" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">
+                            Support Contact
+                        </p>
+                        <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                            আইপি বা সাপোর্টের জন্য বাটনে ক্লিক করলে সরাসরি WhatsApp-এ নিয়ে যাবে
+                        </p>
+                    </div>
+                </div>
+
+                <a href="https://wa.me/8801907213466" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm flex items-center justify-center gap-1.5 shrink-0 transition">
+                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                    <span>Support Contact</span>
+                </a>
+            </div>
+
             <!-- Verified Platform Badge & Live Status Indicator -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
                 <div class="flex items-center gap-2.5">
@@ -771,7 +1062,9 @@
     </main>
 
     <script>
-        // --- State Management ---
+        const STORAGE_KEY = 'ugc_premium_state_v1';
+
+        // --- Application State ---
         let currentStep = 1;
         const totalSteps = 6;
         let currentLang = 'bn';
@@ -793,34 +1086,254 @@
             recoveryEmail: ''
         };
 
+        // --- Populate Day (1-31) & Year (currentYear - 13 down to 1950) Dropdowns ---
+        function populateDateDropdowns() {
+            const daySelect = document.getElementById('inp-day');
+            const yearSelect = document.getElementById('inp-year');
+
+            if (daySelect && daySelect.options.length <= 1) {
+                for (let d = 1; d <= 31; d++) {
+                    const opt = document.createElement('option');
+                    opt.value = String(d);
+                    opt.textContent = String(d);
+                    daySelect.appendChild(opt);
+                }
+            }
+
+            if (yearSelect && yearSelect.options.length <= 1) {
+                const maxYear = new Date().getFullYear() - 13;
+                for (let y = maxYear; y >= 1950; y--) {
+                    const opt = document.createElement('option');
+                    opt.value = String(y);
+                    opt.textContent = String(y);
+                    yearSelect.appendChild(opt);
+                }
+            }
+        }
+
+        // --- LocalStorage State Persistence (Prevents reset on page reload) ---
+        function saveStateToStorage() {
+            try {
+                const payload = {
+                    currentStep,
+                    currentLang,
+                    createdAccounts,
+                    currentPreparedAccount,
+                    isAccountVerified,
+                    wizardData,
+                    formInputs: {
+                        firstName: document.getElementById('inp-first-name')?.value || '',
+                        lastName: document.getElementById('inp-last-name')?.value || '',
+                        day: document.getElementById('inp-day')?.value || '',
+                        month: document.getElementById('inp-month')?.value || '',
+                        year: document.getElementById('inp-year')?.value || '',
+                        gender: document.getElementById('inp-gender')?.value || '',
+                        customUsername: document.getElementById('inp-custom-username')?.value || '',
+                        password: document.getElementById('inp-password')?.value || '',
+                        confirmPassword: document.getElementById('inp-confirm-password')?.value || '',
+                        phone: document.getElementById('inp-phone')?.value || '',
+                        recoveryEmail: document.getElementById('inp-recovery-email')?.value || '',
+                        sug1: document.getElementById('sug-email-1')?.textContent || '',
+                        sug2: document.getElementById('sug-email-2')?.textContent || ''
+                    }
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            } catch (e) {
+                console.warn('Storage save skipped:', e);
+            }
+        }
+
+        function loadStateFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const saved = JSON.parse(raw);
+
+                if (typeof saved.currentStep === 'number' && saved.currentStep >= 1 && saved.currentStep <= totalSteps) {
+                    currentStep = saved.currentStep;
+                }
+                if (saved.currentLang === 'bn' || saved.currentLang === 'en') {
+                    currentLang = saved.currentLang;
+                }
+                if (Array.isArray(saved.createdAccounts)) {
+                    createdAccounts = saved.createdAccounts;
+                }
+                if (saved.currentPreparedAccount) {
+                    currentPreparedAccount = saved.currentPreparedAccount;
+                }
+                if (typeof saved.isAccountVerified === 'boolean') {
+                    isAccountVerified = saved.isAccountVerified;
+                }
+                if (saved.wizardData && typeof saved.wizardData === 'object') {
+                    Object.assign(wizardData, saved.wizardData);
+                }
+                if (saved.formInputs && typeof saved.formInputs === 'object') {
+                    const f = saved.formInputs;
+                    if (f.firstName) document.getElementById('inp-first-name').value = f.firstName;
+                    if (f.lastName) document.getElementById('inp-last-name').value = f.lastName;
+                    if (f.day) document.getElementById('inp-day').value = f.day;
+                    if (f.month) document.getElementById('inp-month').value = f.month;
+                    if (f.year) document.getElementById('inp-year').value = f.year;
+                    if (f.gender) document.getElementById('inp-gender').value = f.gender;
+                    if (f.customUsername) document.getElementById('inp-custom-username').value = f.customUsername;
+                    if (f.password) document.getElementById('inp-password').value = f.password;
+                    if (f.confirmPassword) document.getElementById('inp-confirm-password').value = f.confirmPassword;
+                    if (f.phone) document.getElementById('inp-phone').value = f.phone;
+                    if (f.recoveryEmail) document.getElementById('inp-recovery-email').value = f.recoveryEmail;
+                    if (f.sug1) document.getElementById('sug-email-1').textContent = f.sug1;
+                    if (f.sug2) document.getElementById('sug-email-2').textContent = f.sug2;
+                }
+            } catch (e) {
+                console.warn('Storage load skipped:', e);
+            }
+        }
+
+        // --- IP package ordering and navigation drawer ---
+        function toggleSiteMenu(open) {
+            const drawer = document.getElementById('site-menu');
+            const backdrop = document.getElementById('site-menu-backdrop');
+            if (!drawer || !backdrop) return;
+            if (open) {
+                backdrop.classList.remove('hidden');
+                drawer.classList.remove('translate-x-full');
+                document.body.classList.add('overflow-hidden');
+            } else {
+                drawer.classList.add('translate-x-full');
+                backdrop.classList.add('hidden');
+                document.body.classList.remove('overflow-hidden');
+            }
+        }
+
+        let selectedIpPackageAmount = 0;
+        function openIpPackagesWindow() {
+            const win = document.getElementById('ip-packages-window');
+            if (!win) return;
+            win.classList.remove('hidden');
+            win.classList.add('flex');
+            document.body.classList.add('overflow-hidden');
+        }
+        function closeIpPackagesWindow() {
+            const win = document.getElementById('ip-packages-window');
+            if (!win) return;
+            win.classList.add('hidden');
+            win.classList.remove('flex');
+            document.body.classList.remove('overflow-hidden');
+        }
+        function openIpPaymentModal(duration, amount) {
+            selectedIpPackageAmount = amount;
+            document.getElementById('ip-selected-duration').textContent = duration;
+            document.getElementById('ip-selected-amount').textContent = '৳' + Number(amount).toLocaleString('en-US');
+            updateIpPaymentNumber();
+            const modal = document.getElementById('ip-payment-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function closeIpPaymentModal() {
+            const modal = document.getElementById('ip-payment-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        function updateIpPaymentNumber() {
+            const method = document.getElementById('ip-payment-method').value;
+            const number = method === 'Rocket' ? '01311311085' : '01907213466';
+            document.getElementById('ip-payment-method-name').textContent = method;
+            document.getElementById('ip-payment-number').textContent = number;
+        }
+        function copyIpPaymentNumber() {
+            const number = document.getElementById('ip-payment-number').textContent;
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(number).then(() => alert('পেমেন্ট নম্বর কপি হয়েছে: ' + number)).catch(() => alert('নম্বরটি কপি করুন: ' + number));
+            } else {
+                alert('পেমেন্ট নম্বরটি কপি করুন: ' + number);
+            }
+        }
+
+
+        function submitIpPaymentDetails() {
+            const senderEl = document.getElementById('ip-sender-number');
+            const trxEl = document.getElementById('ip-trx-id');
+            const sender = senderEl.value.trim().replace(/[\s-]/g, '');
+            const trx = trxEl.value.trim().toUpperCase();
+            const senderValid = /^01[3-9]\d{8}$/.test(sender);
+            const trxValid = /^[A-Z0-9]{8,20}$/.test(trx);
+
+            document.getElementById('ip-sender-error').classList.toggle('hidden', senderValid);
+            document.getElementById('ip-trx-error').classList.toggle('hidden', trxValid);
+            senderEl.classList.toggle('border-rose-500', !senderValid);
+            trxEl.classList.toggle('border-rose-500', !trxValid);
+
+            if (!senderValid || !trxValid) {
+                (!senderValid ? senderEl : trxEl).focus();
+                return;
+            }
+
+            const duration = document.getElementById('ip-selected-duration').textContent;
+            const amount = document.getElementById('ip-selected-amount').textContent;
+            const method = document.getElementById('ip-payment-method').value;
+            const receiver = document.getElementById('ip-payment-number').textContent;
+            const message = [
+                'IP প্যাকেজ পেমেন্ট তথ্য',
+                'প্যাকেজ: ' + duration,
+                'মূল্য: ' + amount,
+                'পেমেন্ট মাধ্যম: ' + method,
+                'যে নম্বরে টাকা পাঠিয়েছি: ' + receiver,
+                'যে নম্বর থেকে পাঠিয়েছি: ' + sender,
+                'Transaction ID (TrxID): ' + trx
+            ].join('\n');
+            window.open('https://wa.me/8801907213466?text=' + encodeURIComponent(message), '_blank');
+        }
+
         // --- Initialization ---
         window.addEventListener('DOMContentLoaded', () => {
             populateDateDropdowns();
-            renderStepPills();
-            lucide.createIcons();
+            loadStateFromStorage();
 
             if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
                 document.documentElement.classList.add('dark');
             }
+
+            document.getElementById('lang-label').textContent = currentLang === 'bn' ? 'English' : 'বাংলা';
+            applyLanguageTexts();
+            updateVerifyStatusPill();
+            renderStepPills();
+            updateStepUI();
+            evaluateWizardPassword();
+            renderSessionAccountsList();
+            if (currentPreparedAccount) {
+                populateReviewCardFromAccount(currentPreparedAccount);
+            }
+
+            // Auto-save form changes
+            document.querySelectorAll('input, select').forEach(el => {
+                el.addEventListener('input', saveStateToStorage);
+                el.addEventListener('change', saveStateToStorage);
+            });
+
+            // Auto-open Support Contact popup 1.5s after page load (once per session)
+            if (!sessionStorage.getItem('ugc_support_popup_shown')) {
+                setTimeout(() => {
+                    openSupportModal();
+                    sessionStorage.setItem('ugc_support_popup_shown', '1');
+                }, 1500);
+            }
+
+            lucide.createIcons();
         });
 
-        function populateDateDropdowns() {
-            const daySelect = document.getElementById('inp-day');
-            for (let d = 1; d <= 31; d++) {
-                const opt = document.createElement('option');
-                opt.value = d;
-                opt.textContent = d;
-                daySelect.appendChild(opt);
-            }
+        // --- Support Contact Modal Controls ---
+        function openSupportModal() {
+            const modal = document.getElementById('support-popunder-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
 
-            const yearSelect = document.getElementById('inp-year');
-            const currentYear = 2026;
-            for (let y = currentYear; y >= 1940; y--) {
-                const opt = document.createElement('option');
-                opt.value = y;
-                opt.textContent = y;
-                yearSelect.appendChild(opt);
-            }
+        function closeSupportModal() {
+            const modal = document.getElementById('support-popunder-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
         }
 
         // --- Theme & Language Toggle ---
@@ -828,13 +1341,14 @@
             document.documentElement.classList.toggle('dark');
         }
 
-        function toggleLanguage() {
-            currentLang = currentLang === 'bn' ? 'en' : 'bn';
-            document.getElementById('lang-label').textContent = currentLang === 'bn' ? 'English' : 'বাংলা';
-
+        function applyLanguageTexts() {
             const translations = {
                 bn: {
                     subtitle: 'ধাপে ধাপে নতুন Gmail অ্যাকাউন্ট তৈরি করুন',
+                    topBannerDesc: 'আইপি বা যেকোনো সাপোর্টের জন্য এখানে ক্লিক করুন — সরাসরি WhatsApp-এ নিয়ে যাবে',
+                    googleSetupBadge: 'Google Gmail Set-up',
+                    verifyBtnTop: 'আপনার ভেরিফাই করুন',
+                    ipNotice: 'আনলিমিটেড জিমেইল তৈরি করার জন্য আইপি নিতে Support Contact-এ ক্লিক করুন',
                     s1Title: 'নাম দিন',
                     s1Desc: 'আপনার নতুন Google অ্যাকাউন্টের জন্য নাম লিখুন',
                     s1Primary: 'Gmail অ্যাকাউন্ট তৈরি করুন',
@@ -852,18 +1366,22 @@
                     back: 'পেছনে (Back)',
                     alertHeading: 'আপনার অ্যাকাউন্ট ভেরিফাই না',
                     verifyCta: 'আনলিমিটেড জিমেইল ক্রিয়েট করার জন্য আপনার অ্যাকাউন্ট ভেরিফাই করেন',
-                    instruction: 'অ্যাকাউন্ট ভেরিফাই করতে <span class="font-extrabold underline decoration-amber-500">১০০ টাকা</span> ডিপোজিট করতে হবে। নিচের নম্বরগুলোতে <span class="font-mono font-extrabold">১০০ টাকা</span> Send Money করে আপনার Sender Number এবং Transaction ID (TrxID) দিয়ে ভেরিফিকেশন সম্পন্ন করুন।',
-                    numbersLabel: 'ডিপোজিট নম্বরসমূহ (পরিমাণ: ১০০ টাকা):',
+                    instruction: 'অ্যাকাউন্ট ভেরিফাই করতে <span class="font-extrabold underline decoration-amber-500">৩০০ টাকা</span> ডিপোজিট করতে হবে। নিচের নম্বরগুলোতে <span class="font-mono font-extrabold">৩০০ টাকা</span> Send Money করে আপনার Sender Number এবং Transaction ID (TrxID) দিয়ে ভেরিফিকেশন সম্পন্ন করুন।',
+                    numbersLabel: 'ডিপোজিট নম্বরসমূহ (পরিমাণ: ৩০০ টাকা):',
                     methodLabel: 'পেমেন্ট মাধ্যম <span class="text-rose-500">*</span>',
                     amountLabel: 'ডিপোজিটের পরিমাণ',
                     senderLabel: 'যে নম্বর থেকে পাঠিয়েছেন <span class="text-rose-500">*</span>',
                     trxLabel: 'Transaction ID (TrxID) <span class="text-rose-500">*</span>',
                     laterBtn: 'পরে করব',
-                    submitBtn: '১০০ টাকা ডিপোজিট ও ভেরিফাই করুন',
+                    submitBtn: '৩০০ টাকা ডিপোজিট ও ভেরিফাই করুন',
                     copyLabel: 'কপি'
                 },
                 en: {
                     subtitle: 'Create new Gmail accounts step by step',
+                    topBannerDesc: 'Click here for IP or admin support — opens WhatsApp immediately',
+                    googleSetupBadge: 'Google Gmail Set-up',
+                    verifyBtnTop: 'আপনার ভেরিফাই করুন (Verify)',
+                    ipNotice: 'Click Support Contact for IP & instant WhatsApp support',
                     s1Title: 'Create your Google Account',
                     s1Desc: 'Enter your name for your new Gmail account',
                     s1Primary: 'Create Gmail Account',
@@ -880,21 +1398,26 @@
                     next: 'Next',
                     back: 'Back',
                     alertHeading: 'আপনার অ্যাকাউন্ট ভেরিফাই না (Account Not Verified)',
-                    verifyCta: 'আনলিমিটেড জিমেইল ক্রিয়েট করার জন্য আপনার অ্যাকাউন্ট ভেরিফাই করেন (Verify to create unlimited Gmail)',
-                    instruction: 'অ্যাকাউন্ট ভেরিফাই করতে <span class="font-extrabold underline decoration-amber-500">১০০ টাকা (100 BDT)</span> ডিপোজিট করতে হবে। Send Money 100 BDT to one of the numbers below and submit your Sender Number and Transaction ID (TrxID).',
-                    numbersLabel: 'Deposit Numbers (Amount: 100 BDT / ১০০ টাকা):',
+                    verifyCta: 'আনলিমিটেড জিমেইল ক্রিয়েট করার জন্য আপনার অ্যাকাউন্ট ভেরিফাই করেন (Verify with 300 BDT)',
+                    instruction: 'অ্যাকাউন্ট ভেরিফাই করতে <span class="font-extrabold underline decoration-amber-500">৩০০ টাকা (300 BDT)</span> ডিপোজিট করতে হবে। Send Money 300 BDT to one of the numbers below and submit your Sender Number and Transaction ID (TrxID).',
+                    numbersLabel: 'Deposit Numbers (Amount: 300 BDT / ৩০০ টাকা):',
                     methodLabel: 'Payment Method <span class="text-rose-500">*</span>',
-                    amountLabel: 'Deposit Amount',
+                    amountLabel: 'Deposit Amount (300 BDT)',
                     senderLabel: 'Sender Number <span class="text-rose-500">*</span>',
                     trxLabel: 'Transaction ID (TrxID) <span class="text-rose-500">*</span>',
                     laterBtn: 'Later',
-                    submitBtn: 'Deposit 100 BDT & Verify',
+                    submitBtn: 'Deposit 300 BDT & Verify',
                     copyLabel: 'Copy'
                 }
             };
 
             const t = translations[currentLang];
             document.getElementById('header-subtitle').textContent = t.subtitle;
+            document.getElementById('top-support-banner-desc').textContent = t.topBannerDesc;
+            document.getElementById('google-setup-badge-text').textContent = t.googleSetupBadge;
+            document.getElementById('top-verify-action-btn').querySelector('span').textContent = t.verifyBtnTop;
+            document.getElementById('ip-admin-notice-text').querySelector('span > span').textContent = t.ipNotice;
+
             document.getElementById('s1-title').textContent = t.s1Title;
             document.getElementById('s1-desc').textContent = t.s1Desc;
             document.getElementById('s1-primary-btn').textContent = t.s1Primary;
@@ -923,19 +1446,36 @@
 
             document.querySelectorAll('.btn-next-text').forEach(el => el.textContent = t.next);
             document.querySelectorAll('.btn-back-text').forEach(el => el.textContent = t.back);
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'bn' ? 'en' : 'bn';
+            document.getElementById('lang-label').textContent = currentLang === 'bn' ? 'English' : 'বাংলা';
+            applyLanguageTexts();
             updateVerifyStatusPill();
             updateStepUI();
+            saveStateToStorage();
         }
 
         function updateVerifyStatusPill() {
             const pill = document.getElementById('verify-status-pill');
+            const topBtn = document.getElementById('top-verify-action-btn');
             if (!pill) return;
+
             if (isAccountVerified) {
                 pill.textContent = currentLang === 'bn' ? 'ভেরিফাইড • Verified' : 'Verified';
                 pill.className = 'cursor-pointer px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-800/60 transition';
+                if (topBtn) {
+                    topBtn.className = 'px-3 py-1 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white shadow-sm transition flex items-center gap-1';
+                    topBtn.querySelector('span').textContent = 'ভেরিফাইড';
+                }
             } else {
                 pill.textContent = currentLang === 'bn' ? 'অভেরিফায়েড • Unverified' : 'Unverified';
                 pill.className = 'cursor-pointer px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200/80 dark:border-rose-800/60 transition';
+                if (topBtn) {
+                    topBtn.className = 'px-3 py-1 rounded-full text-[11px] font-extrabold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition flex items-center gap-1';
+                    topBtn.querySelector('span').textContent = currentLang === 'bn' ? 'আপনার ভেরিফাই করুন' : 'আপনার ভেরিফাই করুন (Verify)';
+                }
             }
         }
 
@@ -974,6 +1514,7 @@
 
             renderStepPills();
             lucide.createIcons();
+            saveStateToStorage();
         }
 
         function showStepError(stepNum, message) {
@@ -987,7 +1528,7 @@
             if (errEl) errEl.classList.add('hidden');
         }
 
-        // --- Deposit & Account Verification Logic ---
+        // --- Deposit & Account Verification Logic (300 Tk) ---
         function handleCreateClick(step) {
             if (!isAccountVerified) {
                 pendingStepAfterVerify = step;
@@ -1035,7 +1576,7 @@
 
             if (senderPhone.length < 10) {
                 errEl.querySelector('span').textContent = currentLang === 'bn'
-                    ? 'সঠিক মোবাইল নম্বর দিন (যে নম্বর থেকে ১০০ টাকা পাঠিয়েছেন)।'
+                    ? 'সঠিক মোবাইল নম্বর দিন (যে নম্বর থেকে ৩০০ টাকা পাঠিয়েছেন)।'
                     : 'Please enter a valid sender phone number.';
                 errEl.classList.remove('hidden');
                 return;
@@ -1052,7 +1593,8 @@
             isAccountVerified = true;
             updateVerifyStatusPill();
             closeDepositModal();
-            showToast(`১০০ টাকা ডিপোজিট (${method}, TrxID: ${trxId.toUpperCase()}) সম্পন্ন। অ্যাকাউন্ট ভেরিফাইড!`);
+            saveStateToStorage();
+            showToast(`৩০০ টাকা ডিপোজিট (${method}, TrxID: ${trxId.toUpperCase()}) সম্পন্ন। অ্যাকাউন্ট ভেরিফাইড!`);
 
             if (pendingStepAfterVerify !== null) {
                 const stepToRun = pendingStepAfterVerify;
@@ -1087,7 +1629,8 @@
                     return;
                 }
 
-                const age = 2026 - parseInt(year, 10);
+                const currentYear = new Date().getFullYear();
+                const age = currentYear - parseInt(year, 10);
                 if (age < 13) {
                     showStepError(2, currentLang === 'bn' ? 'ব্যক্তিগত Google অ্যাকাউন্ট খোলার জন্য বয়স কমপক্ষে ১৩ বছর হতে হবে।' : 'You must be at least 13 years old to create a personal Google Account.');
                     return;
@@ -1183,6 +1726,7 @@
 
             document.getElementById('sug-email-1').textContent = email1;
             document.getElementById('sug-email-2').textContent = email2;
+            saveStateToStorage();
         }
 
         function regenerateStep3Suggestions(e) {
@@ -1218,6 +1762,7 @@
             } else {
                 customWrapper.classList.add('hidden');
             }
+            saveStateToStorage();
         }
 
         // --- Step 4 Helpers ---
@@ -1252,6 +1797,7 @@
             document.getElementById('chk-show-pwd').checked = true;
             toggleWizardPasswordVisibility();
             evaluateWizardPassword();
+            saveStateToStorage();
             showToast(currentLang === 'bn' ? 'শক্তিশালী পাসওয়ার্ড তৈরি করা হয়েছে!' : 'Strong password generated!');
         }
 
@@ -1294,17 +1840,19 @@
         }
 
         // --- Step 6 Review & Session List ---
+        function populateReviewCardFromAccount(acc) {
+            document.getElementById('rev-name').textContent = acc.fullName || '-';
+            document.getElementById('rev-email').textContent = acc.email || '-';
+            document.getElementById('rev-password').textContent = acc.password || '-';
+            document.getElementById('rev-dob-gender').textContent = `${acc.dob || ''} • ${acc.gender || ''}`;
+            document.getElementById('rev-recovery').textContent = acc.recovery && acc.recovery !== 'None' ? acc.recovery : 'দেওয়া হয়নি (Skipped)';
+        }
+
         function finalizeStep6Review() {
             const fullName = `${wizardData.firstName} ${wizardData.lastName}`.trim();
-            document.getElementById('rev-name').textContent = fullName;
-            document.getElementById('rev-email').textContent = wizardData.email;
-            document.getElementById('rev-password').textContent = wizardData.password;
-            document.getElementById('rev-dob-gender').textContent = `${wizardData.day} ${wizardData.month} ${wizardData.year} • ${wizardData.gender}`;
-
             const recParts = [];
             if (wizardData.phone) recParts.push(wizardData.phone);
             if (wizardData.recoveryEmail) recParts.push(wizardData.recoveryEmail);
-            document.getElementById('rev-recovery').textContent = recParts.length ? recParts.join(' | ') : 'দেওয়া হয়নি (Skipped)';
 
             currentPreparedAccount = {
                 fullName,
@@ -1315,6 +1863,8 @@
                 recovery: recParts.length ? recParts.join(', ') : 'None'
             };
 
+            populateReviewCardFromAccount(currentPreparedAccount);
+
             const existingIndex = createdAccounts.findIndex(acc => acc.email === currentPreparedAccount.email);
             if (existingIndex === -1) {
                 createdAccounts.unshift({ ...currentPreparedAccount });
@@ -1322,6 +1872,7 @@
                 createdAccounts[existingIndex] = { ...currentPreparedAccount };
             }
             renderSessionAccountsList();
+            saveStateToStorage();
         }
 
         function renderSessionAccountsList() {
@@ -1369,11 +1920,23 @@
             toggleWizardPasswordVisibility();
             evaluateWizardPassword();
 
+            wizardData.firstName = '';
+            wizardData.lastName = '';
+            wizardData.day = '';
+            wizardData.month = '';
+            wizardData.year = '';
+            wizardData.gender = '';
+            wizardData.email = '';
+            wizardData.password = '';
+            wizardData.phone = '';
+            wizardData.recoveryEmail = '';
+
             document.querySelector('input[name="gmail_choice"][value="sug1"]').checked = true;
             handleEmailChoiceChange();
 
             currentStep = 1;
             updateStepUI();
+            saveStateToStorage();
             showToast(currentLang === 'bn' ? 'নতুন অ্যাকাউন্ট তৈরির ফর্ম প্রস্তুত!' : 'Ready for another new account!');
         }
 
